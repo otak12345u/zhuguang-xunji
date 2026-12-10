@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#F8F5EE">
+<title>烛光寻迹·陕师大校史里的强国印记</title>
+<style>
+  :root{color-scheme:light;--red:#8B1E24;--paper:#F8F5EE;--ink:#2C2C2C;--muted:#685E54;--line:#DFD4C6;--serif:"Songti SC","Noto Serif CJK SC",SimSun,serif}
+  *,*::before,*::after{box-sizing:border-box}
+  body{margin:0;color:var(--ink);background:radial-gradient(ellipse at 14% 8%,#fffcf5,transparent 36%),var(--paper);font:15px/1.65 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+  header,main,footer{width:min(1120px,calc(100% - 56px));margin-inline:auto}
+  header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);font-size:13px}
+  header{min-height:76px} footer{flex-wrap:wrap;border-bottom:0;border-top:1px solid var(--line);padding:16px 0 24px;color:var(--muted)}
+  a{color:var(--red);text-underline-offset:.24em}
+  h1,h2,h3,p,figure{margin:0} h1,h2,h3{font-family:var(--serif)}
+  button,input,select{font:inherit;color:inherit} button{cursor:pointer} button:disabled{cursor:default;opacity:.65}
+  [hidden]{display:none!important} :focus-visible{outline:2px solid var(--red);outline-offset:3px}
+  .seal{display:inline-grid;place-items:center;width:34px;height:34px;margin-right:10px;color:var(--paper);background:var(--red);border:1px solid var(--red);box-shadow:inset 0 0 0 2px var(--paper);border-radius:3px;font:700 21px var(--serif)}
+  .hero{display:grid;grid-template-columns:1.2fr 1fr;align-items:center;gap:20px;margin-top:24px}
+  h1{font-size:clamp(24px,3.2vw,45px);line-height:1.3;letter-spacing:.025em}
+  h1 strong{display:block;color:var(--red);font-size:clamp(47px,7vw,98px);letter-spacing:.075em;line-height:1.12;margin-bottom:10px}
+  .motto{margin-top:24px;color:var(--muted);font:600 17px var(--serif);letter-spacing:.16em}
+  .cover{position:relative;min-height:276px;overflow:hidden;border-radius:4px;color:#f5dbb7;background:radial-gradient(ellipse at 57% 43%,#a94635,transparent 60%),linear-gradient(120deg,#661920,#7a2424 55%,#50171c)}
+  .cover::before{content:"";position:absolute;inset:14px;border:1px solid #f2c48b56;background:repeating-linear-gradient(127deg,#ffe2b408 0 1px,transparent 1px 4px)}
+  .rings{position:absolute;top:48%;left:57%;translate:-50% -50%;width:220px;aspect-ratio:1;border:1px solid #ffe2b447;border-radius:50%;box-shadow:0 0 0 10px #ffe2b419,0 0 0 24px #ffe2b410,inset 0 0 0 12px #ffe2b40f}
+  .candle{position:absolute;left:57%;bottom:42px;translate:-50% 0;width:33px;height:109px;border:1px solid #fac59762;border-radius:40% 40% 6px 6px / 7px 7px 4px 4px;background:linear-gradient(90deg,#512026,#b95e41 56%,#78282b);box-shadow:0 24px 30px #38090f7a}
+  .candle::before{content:"";position:absolute;bottom:100%;left:15px;width:2px;height:12px;background:#622728}
+  .flame{position:absolute;bottom:calc(100% + 6px);left:4px;width:25px;height:41px;border-radius:80% 22% 74% 50%;transform:rotate(14deg);transform-origin:50% 90%;background:radial-gradient(ellipse at 54% 77%,#fff2c9 18%,#f7c481 52%,#d47749 77%);box-shadow:0 0 42px 10px #ffc38665;animation:flicker 3.6s ease-in-out infinite alternate}
+  @keyframes flicker{to{transform:rotate(7deg) scale(.93,1.05)}}
+  .cover-text{position:absolute;right:23px;top:26px;writing-mode:vertical-rl;font:16px var(--serif);letter-spacing:.32em}
+  .timeline{padding:24px 0 19px;border-bottom:1px solid var(--line)}
+  .timeline h2{font-size:17px;margin-bottom:8px}
+  .years{--progress:0%;position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:0;margin:0;list-style:none}
+  .years::before{content:"";position:absolute;inset:20px calc(100% / 12) auto;height:1px;background:linear-gradient(to right,var(--red) var(--progress),var(--line) var(--progress))}
+  .year{position:relative;display:grid;justify-items:center;align-content:start;gap:6px;width:100%;min-height:56px;padding:16px 0 4px;border:0;background:transparent;color:var(--muted);font:600 clamp(13px,2vw,17px)/1.2 Georgia,serif}
+  .year::before{content:"";width:9px;height:9px;border:1px solid #a29382;border-radius:50%;background:var(--paper);transition:transform .22s ease,background .22s ease}
+  .year:hover,.year[aria-pressed=true]{color:var(--red)}
+  .year[aria-pressed=true]::before{background:var(--red);border-color:var(--red);transform:scale(1.2);box-shadow:0 0 0 3px var(--paper),0 0 0 4px #8b1e2440}
+  .milestone{display:flex;flex-wrap:wrap;gap:3px 14px;align-items:baseline;min-height:48px;padding:10px 14px;border-left:2px solid var(--red);background:#eee6da80;color:var(--muted)}
+  .milestone strong{color:var(--red)}
+  .experience{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,320px);gap:24px;align-items:start;margin:26px 0 34px}
+  .panel{grid-area:1/1;min-width:0;background:#FFFCF6;border:1px solid var(--line);border-radius:5px}
+  .panel-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:13px 18px;border-bottom:1px solid var(--line)}
+  .status{white-space:nowrap;color:var(--muted);font-size:12px}
+  .status::before{content:"";display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:50%;background:#9A6537}
+  .status[data-online="true"]::before{background:#527647}
+  .panel h2,.shortcuts h2{font-size:19px}
+  .shortcuts{grid-area:1/2} .shortcuts h2{margin-bottom:9px}
+  .shortcuts button{width:100%;display:grid;grid-template-columns:32px 1fr auto;gap:11px;align-items:center;text-align:left;padding:13px;margin-bottom:8px;border:1px solid var(--line);border-radius:4px;background:#ffffff55}
+  .shortcuts button:hover{border-color:var(--red);background:#f4e8df}
+  .shortcuts b{color:var(--red);border:1px solid #c98d86;text-align:center;font:700 17px/32px var(--serif)}
+  .shortcuts small{display:block;color:var(--muted)}
+  #log{height:clamp(320px,51vh,540px);overflow-y:auto;padding:16px 18px;overscroll-behavior:contain}
+  .message{width:fit-content;max-width:min(100%,62ch);margin-bottom:12px;padding:10px 13px;border-radius:5px;background:#F1E8DA;white-space:pre-wrap;overflow-wrap:anywhere}
+  .user{margin-left:auto;background:var(--red);color:var(--paper)}
+  .activity{width:100%;max-width:100%;white-space:normal} .activity h3,.activity p{margin-bottom:8px}
+  .compose{display:flex;gap:8px;padding:13px 18px;border-top:1px solid var(--line)}
+  input,select{min-width:0;border:1px solid var(--line);border-radius:3px;background:#FFFCF6;padding:8px;min-height:44px}
+  .compose input{flex:1}
+  .action{display:inline-block;min-height:44px;padding:8px 13px;border:1px solid var(--red);border-radius:3px;background:var(--red);color:var(--paper);font:inherit;text-decoration:none}
+  .action:hover{background:#6D181E}
+  .choices{display:grid;gap:6px} .choices button{text-align:left;min-height:44px;padding:6px 10px;background:#FFFCF6;border:1px solid var(--line);border-radius:3px}
+  .card-form{display:grid;gap:9px} .card-form label{display:grid;gap:3px} .card-form button{justify-self:start}
+  .wish-list{display:flex;gap:6px;flex-wrap:wrap}
+  .wish-list button{min-height:44px;padding:5px 9px;border:1px solid #BE9991;border-radius:3px;background:#FFFCF6;color:var(--red)}
+  .medal{border:1px double #BD8B68;padding:14px;background:var(--paper)}
+  .medal h3{color:var(--red);font-size:23px}
+  .medal .seal{vertical-align:middle}
+  figure canvas{display:block;width:100%;height:auto;border:1px solid var(--line)}
+  figcaption{font-size:13px;color:var(--muted);margin:6px 0}
+  @media(max-width:760px){
+    header,main,footer{width:calc(100% - 32px)} header{min-height:62px}
+    .hero,.experience{grid-template-columns:1fr;gap:14px} .motto{margin-top:12px}
+    .cover{min-height:157px} .rings{scale:.58} .candle{scale:.62;transform-origin:bottom center;bottom:20px}
+    .cover-text{font-size:13px;right:19px;top:20px}
+    .shortcuts{grid-area:1/1} .panel{grid-area:2/1}
+    input,select{font-size:16px}
+  }
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><strong><span class="seal" aria-hidden="true">烛</span>陕西师范大学 · 校史智能体</strong><a href="#experience">开始探索</a></header>
+<main>
+  <section class="hero" aria-label="烛光寻迹">
+    <div><h1 aria-label="烛光寻迹·陕师大校史里的强国印记"><strong>烛光寻迹</strong>陕师大校史里的强国印记</h1>
+      <p class="motto">厚德、积学、励志、敦行</p></div>
+    <div class="cover" aria-hidden="true"><span class="rings"></span><span class="candle"><span class="flame"></span></span><span class="cover-text">西部红烛</span></div>
+  </section>
+  <section class="timeline" aria-labelledby="timeline-title">
+    <h2 id="timeline-title">校史时间轴</h2>
+    <ol class="years">
+      <li><button class="year" type="button" aria-pressed="true" aria-controls="milestone">1944</button></li>
+      <li><button class="year" type="button" aria-pressed="false" aria-controls="milestone">1954</button></li>
+      <li><button class="year" type="button" aria-pressed="false" aria-controls="milestone">1960</button></li>
+      <li><button class="year" type="button" aria-pressed="false" aria-controls="milestone">1978</button></li>
+      <li><button class="year" type="button" aria-pressed="false" aria-controls="milestone">2005</button></li>
+      <li><button class="year" type="button" aria-pressed="false" aria-controls="milestone">2017</button></li>
+    </ol>
+    <p class="milestone" id="milestone" aria-live="polite"><strong>办学发端</strong><span>陕西省立师范专科学校创立，为今日陕西师范大学的前身。</span></p>
+  </section>
+  <section class="experience" id="experience" aria-label="校史互动">
+    <aside class="shortcuts" aria-labelledby="shortcuts-title">
+      <h2 id="shortcuts-title">快捷入口</h2>
+      <button id="story" type="button"><b aria-hidden="true">叙</b><span><strong>听一段校史故事</strong><small>循着选中的年份去读</small></span><span aria-hidden="true">↗</span></button>
+      <button id="quiz" type="button"><b aria-hidden="true">问</b><span><strong>开启红烛微闯关</strong><small>三道题，领取红烛称号</small></span><span aria-hidden="true">↗</span></button>
+      <button id="postcard" type="button"><b aria-hidden="true">寄</b><span><strong>定制校史明信片</strong><small>选地标，写一句寄语</small></span><span aria-hidden="true">↗</span></button>
+    </aside>
+    <section class="panel" aria-labelledby="chat-title">
+      <div class="panel-head"><h2 id="chat-title">校史问答</h2><span class="status" id="engine" role="status">本地典藏</span></div>
+      <div id="log" role="log" aria-label="对话记录" tabindex="0">
+        <p class="message">你好，我是烛光寻迹。你想从哪一段校史读起？</p>
+      </div>
+      <form id="chat" class="compose">
+        <input id="question" aria-label="校史提问" placeholder="例如：史念海先生研究什么？" maxlength="400" required>
+        <button class="action" type="submit">发送</button>
+      </form>
+      <noscript>请启用 JavaScript 使用校史问答、闯关和明信片。</noscript>
+    </section>
+  </section>
+</main>
+<footer><span>烛光寻迹 · 高校“数智新技艺”参赛项目</span><a href="https://www.snu.edu.cn/xxgk/xxzc.htm" target="_blank" rel="noopener noreferrer">校史资料 · 陕西师范大学章程 ↗</a></footer>
+<script>
+// 仅在自己的本地副本填入智谱 API Key。发布到 GitHub Pages 时保留空字符串，网页源码对访客可见。
+const ZHIPU_API_KEY = "c7b633345a5f49c287e530b8ff957c74";
+
+const history = [
+  [1944,"办学发端","陕西省立师范专科学校创立，为今日陕西师范大学的前身。","今日陕师大的历史，从一所培养教师的专科学校起笔。史地系就是当时开设的系科之一。如今历史文化学院沿着这条线索追溯自己的源头。读这一页校史，可以把目光放回师范教育的日常：先让一批学生有机会学习，再让他们有本领站上讲台。"],
+  [1954,"西安师范学院","经政务院批准，学校沿革进入西安师范学院时期。","这块校牌有一段来路。1949 年，陕西省立师范专科学校与国立西北大学文学院教育系合并，成立西北大学师范学院。1952 年，学院独立设置。两年后，经政务院批准更名为西安师范学院。理解这段沿革，记住从合并到独立、再到更名的三个阶段，就能把几块相近的校牌分清。"],
+  [1960,"陕西师范大学","西安师范学院与陕西师范学院合并，定名为陕西师范大学。","两个名字相近的学院，各有来路。西安师范学院承接学校前身的办学历史，陕西师范学院则成立于 1956 年。到 1960 年，两校合并，今天的校名由此确立。1944 年记的是办学源头，1960 年记的是两校合并与定名，顺着两条线索看，两个年份就都有了位置。"],
+  [1978,"教育部直属","学校划归教育部管理，成为教育部直属师范大学。","这一年，校名没有改变，改变的是学校的管理归属。学校沿革在「陕西师范大学」之后添上了一个新的身份，即教育部直属师范大学。从办学源头一直读到这里，能看到学校如何在教师培养这条主线上走过专科学校、师范学院和师范大学的不同阶段。"],
+  [2005,"“211工程”","学校入选国家“211工程”重点建设高校。","2005 年的节点对应「211工程」。三年后，学校入选国家「985工程」教师教育优势学科创新平台建设高校。后者的全称点出了「教师教育」这一办学重点。把两件事按年份串起来，便能看到2005 年之后，学校的教师教育特色又如何进入一项专门的建设计划。"],
+  [2017,"首批“双一流”","学校入选首批“双一流”建设高校。","2017 年，中国语言文学入选世界一流学科建设名单，2022 年进入第二轮建设。往前翻书，在 1957 年就能找到霍松林先生出版的《文艺学概论》。两处记录相距数十年，读在一起，可以看到一个学科从学者写书、带学生，到持续开展学科建设的时间跨度。"]
+];
+const motto = "厚德、积学、励志、敦行";
+const spirit = "学校将西部红烛精神概括为「扎根西部、甘于奉献、追求卓越、教育报国」。「两代师表」体现了优秀师生之间的传承：教师扎根西部教书育人，学生走上岗位后接续这份责任。2021 年，学校开展西部基础教育服务对接「百校行」，走进基层学校了解当地的教师发展需求。";
+const scholars = {
+  "霍松林":"霍松林是陕师大的古典文学专家。1957 年，他出版《文艺学概论》，学校将其记为校史上第一部专著。他还指导过此后长期研究《史记》的张新科。从著书到带学生，可以读到陕师大古典文学与文艺学的学术传承。",
+  "史念海":"史念海曾任陕师大历史系主任、副校长，是中国现代历史地理学的开拓者之一。他将历史地理研究论文结集为《河山集》。学校后来以这部著作为名创作话剧《河山》，把他的治学经历讲给今天的学生。"
+};
+const sources = [
+  "https://www.snu.edu.cn/xxgk/xxzc.htm",
+  "https://www.snu.edu.cn/xxgk/xxjj.htm",
+  "https://www.moe.gov.cn/srcsite/A02/zfs_gdxxzc/201503/t20150317_189396.html",
+  "https://www.snu.edu.cn/info/1272/26951.htm",
+  "https://www.snu.edu.cn/info/1373/31641.htm",
+  "https://www.snu.edu.cn/info/1481/37926.htm",
+  "https://www.snu.edu.cn/info/1272/40474.htm",
+  "https://www.snu.edu.cn/info/1233/35577.htm",
+  "https://www.snu.edu.cn/info/1233/75784.htm"
+];
+const system = `你是陕西师范大学《烛光寻迹》的校史向导。用温润、朴实的中文答复，每次不超过250字，输出纯文本。以下资料是回答史实的依据。区分史实与解读，材料不足时坦诚说明，勿虚构对话、人物经历、引文或来源。答题和明信片由页面交互处理。
+校训：${motto}。
+${history.map(([year,title,fact,story])=>`${year} 年｜${title}。${fact}${story}`).join("\n")}
+${spirit}
+${Object.values(scholars).join("\n")}
+可核查资料：${sources.join("\n")}`;
+
+const $ = id => document.getElementById(id);
+const log = $("log");
+const years = [...document.querySelectorAll(".year")];
+let yearIndex = 0;
+years.forEach((button,i)=>{
+  button.onclick = ()=>{
+    years[yearIndex].setAttribute("aria-pressed","false");
+    yearIndex = i;
+    button.setAttribute("aria-pressed","true");
+    $("milestone").querySelector("strong").textContent = history[i][1];
+    $("milestone").querySelector("span").textContent = history[i][2];
+    document.querySelector(".years").style.setProperty("--progress",`${i/(years.length-1)*100}%`);
+  };
+});
+
+function scrollLog() { log.scrollTop = log.scrollHeight; }
+function message(text, kind="") {
+  const node = document.createElement("p");
+  node.className = `message ${kind}`;
+  node.textContent = text;
+  log.append(node);
+  scrollLog();
+  return node;
+}
+function storyAt(index) {
+  const [year,title,fact,story] = history[index];
+  return `${year} 年 · ${title}\n${fact}\n${story}`;
+}
+function tellStory() {
+  message("听一段校史故事","user");
+  message(storyAt(yearIndex));
+}
+function localAnswer(question) {
+  const selected = history.flatMap(([year],index)=>question.includes(String(year)) ? [storyAt(index)] : []);
+  if (selected.length) return selected.join("\n\n");
+  const matches = history.flatMap(([,,,story],index)=>{
+    const mentioned = story.match(/\b(?:19|20)\d{2}\b/g) || [];
+    return mentioned.some(value=>question.includes(value)) ? [storyAt(index)] : [];
+  });
+  if (matches.length) return matches.join("\n\n");
+  const people = Object.keys(scholars).filter(name=>question.includes(name));
+  if (people.length) return people.map(name=>scholars[name]).join("\n\n");
+  if (/红烛|师表|教育报国|百校行|精神/.test(question)) return spirit;
+  if (/校训/.test(question)) return `陕西师范大学的校训是「${motto}」。`;
+  if (/起源|前身|建校|创立/.test(question)) return storyAt(0);
+  if (/合并/.test(question)) return storyAt(2);
+  if (/直属|划归/.test(question)) return storyAt(3);
+  if (/985|211/.test(question)) return storyAt(4);
+  if (/双一流|中国语言文学|2022/.test(question)) return storyAt(5);
+  if (/学校简介|沿革|时间轴|发展历程/.test(question)) return history.map(([year,,fact])=>`${year}｜${fact}`).join("\n");
+  if (/故事|这[段一]年|这一段/.test(question)) return storyAt(yearIndex);
+  return "我的校史资料暂时没有这项细节。你可以问建校、两校合并、双一流或西部红烛，也可以点选一个年份后听故事。";
+}
+
+const turns = [];
+function setEngine(online) {
+  $("engine").dataset.online = String(online);
+  $("engine").textContent = online ? "在线智库" : "本地典藏";
+}
+function limitReply(text) {
+  const chars = Array.from(text);
+  return chars.length>250 ? chars.slice(0,249).join("")+"…" : text;
+}
+function remember(question,answer) {
+  turns.push({role:"user",content:question},{role:"assistant",content:answer});
+  if (turns.length>8) turns.splice(0,2);
+}
+async function onlineAnswer(question) {
+  const controller = new AbortController();
+  const timeout = setTimeout(()=>controller.abort(),9000);
+  try {
+    const response = await fetch("https://open.bigmodel.cn/api/paas/v4/chat/completions",{
+      method:"POST", signal:controller.signal, credentials:"omit",
+      headers:{"Content-Type":"application/json",Authorization:`Bearer ${ZHIPU_API_KEY.trim()}`},
+      body:JSON.stringify({model:"glm-4.7-flash",stream:false,max_tokens:600,temperature:.3,thinking:{type:"disabled"},messages:[
+        {role:"system",content:`${system}\n用户当前选中的年份：${years[yearIndex].textContent}。`},
+        ...turns,{role:"user",content:question}
+      ]})
+    });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const data = await response.json();
+    const answer = data.choices?.[0]?.message?.content;
+    if (typeof answer!=="string" || !answer.trim()) throw new Error("空回复");
+    return limitReply(answer.trim());
+  } finally { clearTimeout(timeout); }
+}
+
+$("chat").onsubmit = async event=>{
+  event.preventDefault();
+  const input = $("question");
+  const send = event.currentTarget.querySelector("button");
+  const question = input.value.trim();
+  if (!question || send.disabled) return;
+  input.value = "";
+  message(question,"user");
+  if (/^(?:开启|开始|参加|我要)?(?:红烛)?(?:微)?闯关[！!。\s]*$/.test(question)) return openQuiz();
+  if (/明信片/.test(question) && (/定制|生成|制作|做|寄语|设计|想要|想弄/.test(question) || /^(?:校史)?明信片[。！!\s]*$/.test(question))) return openPostcard();
+  if (!ZHIPU_API_KEY.trim()) {
+    const answer = limitReply(localAnswer(question));
+    remember(question,answer);
+    return message(answer);
+  }
+  send.disabled = true;
+  const pending = message("正在查阅校史…");
+  try {
+    pending.textContent = await onlineAnswer(question);
+    setEngine(true);
+  } catch {
+    pending.textContent = limitReply(localAnswer(question));
+    setEngine(false);
+  } finally {
+    remember(question,pending.textContent);
+    send.disabled = false;
+    if (pending === log.lastElementChild) scrollLog();
+  }
+};
+
+const questions = [
+  ["陕西师范大学的办学源头可追溯到哪一年？",["1954 年","1944 年","1960 年","1978 年"],1,"1944 年成立的陕西省立师范专科学校是学校前身。"],
+  ["1960 年，哪两所学校合并后定名为陕西师范大学？",["西安师范学院与陕西师范学院","陕西师范学院与西北大学","西安师范学院与西北大学","陕西省立师范专科学校与陕西师范学院"],0,"合并的两校是西安师范学院和陕西师范学院。"],
+  ["学校在哪一年入选首批“双一流”建设高校？",["1978 年","2005 年","2017 年","2022 年"],2,"2017 年入选首批“双一流”，2005 年对应“211工程”。"]
+];
+const ranks = ["红烛追光者","红烛追光者","红烛点灯人","红烛传人"];
+const encouragement = ["挑一个好奇的年份再读一遍，下次从你最熟悉的故事答起。","你已经记住了一处校史印记，试着把它和相邻年份连起来。","再看一眼漏掉的那题，试着用自己的话讲清那件事。","三题全对。把最打动你的一段校史讲给一位同学吧。"];
+let activeQuiz;
+function openQuiz() {
+  if (activeQuiz) { activeQuiz.scrollIntoView({block:"nearest"}); return; }
+  const box = document.createElement("section");
+  box.className = "message activity";
+  box.setAttribute("aria-label","红烛微闯关");
+  activeQuiz = box;
+  log.append(box);
+  let step = 0, score = 0;
+  const feedback = document.createElement("p");
+  feedback.setAttribute("aria-live","polite");
+  const title = document.createElement("h3");
+  title.tabIndex = -1;
+  const choices = document.createElement("div");
+  choices.className = "choices";
+  box.append(feedback,title,choices);
+
+  function render() {
+    const [prompt,options,correct,explanation] = questions[step];
+    title.textContent = `${step+1} / 3 · ${prompt}`;
+    choices.replaceChildren();
+    options.forEach((option,index)=>{
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = `${"ABCD"[index]}. ${option}`;
+      button.onclick = ()=>{
+        const right = index === correct;
+        score += Number(right);
+        feedback.textContent = `${right?"答对了。":"这题答错了。"}${explanation}`;
+        step++;
+        if (step<questions.length) return render();
+        box.classList.add("medal");
+        title.textContent = `「${ranks[score]}」`;
+        const seal = document.createElement("span");
+        seal.className = "seal";
+        seal.setAttribute("aria-hidden","true");
+        seal.textContent = "烛";
+        title.prepend(seal);
+        const award = document.createElement("p");
+        award.textContent = `答对 ${score} / 3。${encouragement[score]}`;
+        const next = document.createElement("button");
+        next.type = "button";
+        next.textContent = "定制一张校史明信片";
+        next.onclick = openPostcard;
+        choices.replaceChildren(award,next);
+        activeQuiz = null;
+        scrollLog();
+        title.focus({preventScroll:true});
+      };
+      choices.append(button);
+    });
+    scrollLog();
+    title.focus({preventScroll:true});
+  }
+  render();
+}
+
+const landmarks = [
+  {name:"雁塔校区图书馆",file:"./images/yanta_lib.jpg",colors:["#E8C895","#925242"]},
+  {name:"长安校区图书馆",file:"./images/changan_lib.jpg",colors:["#DEC39C","#686D58"]},
+  {name:"教育博物馆",file:"./images/edu_museum.jpg",colors:["#E5BE99","#7A4A43"]}
+];
+function openPostcard() {
+  const form = document.createElement("form");
+  form.className = "message activity card-form";
+  form.innerHTML = `<label>校园地标<select name="landmark"></select></label>
+    <label>一句寄语<input name="greeting" required maxlength="60" placeholder="愿每一点烛光都能照见来路"></label>
+    <div class="wish-list" role="group" aria-label="快捷寄语"></div>
+    <label>选用本机照片（可选）<input name="photo" type="file" accept="image/*"></label>
+    <button type="submit" class="action">生成明信片</button><output role="status"></output>`;
+  const select = form.elements.landmark;
+  for (const wish of [motto,"扎根西部，教育报国","愿每一点烛光都能照见来路"]) {
+    const option = document.createElement("button");
+    option.type = "button";
+    option.textContent = wish;
+    option.onclick = ()=>{ form.elements.greeting.value = wish; form.elements.greeting.focus(); };
+    form.querySelector(".wish-list").append(option);
+  }
+  landmarks.forEach((landmark,index)=>select.add(new Option(landmark.name,index)));
+  select.onchange = ()=>{ form.elements.photo.value = ""; };
+  form.onsubmit = async event=>{
+    event.preventDefault();
+    const greeting = form.elements.greeting.value.trim();
+    if (!greeting) { form.elements.greeting.focus(); return; }
+    const button = form.querySelector("button");
+    if (button.disabled) return;
+    const status = form.querySelector("output");
+    const landmark = landmarks[Number(select.value)];
+    const photo = form.elements.photo.files[0];
+    button.disabled = true;
+    status.textContent = "正在绘制…";
+    try {
+      const result = await makePostcard(landmark,greeting,photo);
+      const figure = document.createElement("figure");
+      figure.className = "message activity";
+      result.canvas.setAttribute("role","img");
+      result.canvas.setAttribute("aria-label",`${landmark.name}明信片。寄语：${greeting}`);
+      result.canvas.textContent = `${landmark.name}｜${greeting}`;
+      const caption = document.createElement("figcaption");
+      caption.textContent = result.illustrated
+        ? "已使用红烛暗纹。选取本机照片后可重新生成实景版。"
+        : landmark.name;
+      const save = document.createElement("button");
+      save.type = "button";
+      save.className = "action";
+      save.textContent = "保存纪念明信片";
+      const saveStatus = document.createElement("p");
+      saveStatus.setAttribute("role","status");
+      save.onclick = ()=>{
+        try {
+          const link = document.createElement("a");
+          link.href = result.canvas.toDataURL("image/png");
+          link.download = `烛光寻迹-${landmark.name}.png`;
+          link.click();
+          saveStatus.textContent = "";
+        } catch {
+          saveStatus.textContent = "浏览器允许预览这张本地照片。若要下载，请用「选用本机照片」选取同一文件，再生成一次。";
+          form.elements.photo.focus({preventScroll:true});
+          form.scrollIntoView({block:"nearest"});
+        }
+      };
+      figure.append(result.canvas,caption,save,saveStatus);
+      form.after(figure);
+      status.textContent = "明信片已生成。";
+      figure.scrollIntoView({block:"nearest"});
+    } catch { status.textContent = "明信片生成失败，请重试。"; }
+    finally { button.disabled = false; }
+  };
+  log.append(form);
+  scrollLog();
+  select.focus({preventScroll:true});
+}
+
+function loadImage(src) {
+  return new Promise((resolve,reject)=>{
+    const image = new Image();
+    const timer = setTimeout(()=>reject(new Error("图片读取超时")),4500);
+    image.onload = ()=>{ clearTimeout(timer); resolve(image); };
+    image.onerror = ()=>{ clearTimeout(timer); reject(new Error("图片读取失败")); };
+    image.src = src;
+  });
+}
+function readPhoto(file) {
+  return new Promise((resolve,reject)=>{
+    const reader = new FileReader();
+    reader.onload = ()=>resolve(reader.result);
+    reader.onerror = ()=>reject(reader.error);
+    reader.readAsDataURL(file);
+  });
+}
+
+function paintCandle(ctx,colors) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(56,56,1088,510);
+  ctx.clip();
+  const glow = ctx.createRadialGradient(580,273,20,580,273,540);
+  glow.addColorStop(0,colors[0]);
+  glow.addColorStop(.4,colors[1]);
+  glow.addColorStop(1,"#43151D");
+  ctx.fillStyle = glow;
+  ctx.fillRect(56,56,1088,510);
+  ctx.strokeStyle = "#F8F5EE24";
+  ctx.lineWidth = 2;
+  for (let r=120;r<=330;r+=34) {
+    ctx.beginPath(); ctx.arc(580,300,r,0,Math.PI*2); ctx.stroke();
+  }
+  ctx.fillStyle = "#8B1E24";
+  ctx.fillRect(560,300,40,145);
+  ctx.fillStyle = "#FFE2A2";
+  ctx.beginPath(); ctx.moveTo(580,300);
+  ctx.bezierCurveTo(544,287,573,256,590,231);
+  ctx.bezierCurveTo(586,258,617,285,580,300); ctx.fill();
+  ctx.fillStyle = "#F8F5EE";
+  ctx.font = '29px "KaiTi","STKaiti","Songti SC",serif';
+  ctx.fillText("烛光寻迹 · 校园意象",90,520);
+  ctx.restore();
+}
+
+async function makePostcard(landmark,greeting,file) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1200;
+  canvas.height = 800;
+  const ctx = canvas.getContext("2d");
+  let illustrated = false;
+  try {
+    const image = await loadImage(file ? await readPhoto(file) : landmark.file);
+    const ratio = Math.max(1088/image.naturalWidth,510/image.naturalHeight);
+    const w = 1088/ratio, h = 510/ratio;
+    ctx.filter = "sepia(.42) saturate(.82) contrast(.94) brightness(1.04)";
+    ctx.drawImage(image,(image.naturalWidth-w)/2,(image.naturalHeight-h)/2,w,h,56,56,1088,510);
+    ctx.filter = "none";
+    ctx.fillStyle = "#A4542C24";
+    ctx.fillRect(56,56,1088,510);
+  } catch {
+    illustrated = true;
+    paintCandle(ctx,landmark.colors);
+  }
+
+  ctx.globalCompositeOperation = "destination-over";
+  ctx.fillStyle = "#F8F5EE";
+  ctx.fillRect(0,0,1200,800);
+  ctx.globalCompositeOperation = "source-over";
+  ctx.strokeStyle = "#D6C3AE";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(25,25,1150,750);
+  ctx.save();
+  ctx.translate(1025,165);
+  ctx.rotate(-.18);
+  ctx.strokeStyle = "#8B1E24";
+  ctx.lineWidth = 5;
+  ctx.fillStyle = "#F8F5EEE8";
+  ctx.beginPath(); ctx.arc(0,0,91,0,Math.PI*2); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.arc(0,0,81,0,Math.PI*2); ctx.stroke();
+  ctx.fillStyle = "#8B1E24";
+  ctx.textAlign = "center";
+  const serif = '"KaiTi","STKaiti","Songti SC","Noto Serif CJK SC",SimSun,serif';
+  ctx.font = `bold 23px ${serif}`;
+  ctx.fillText("陕西师范大学",0,-6);
+  ctx.fillText("· 西部红烛",0,27);
+  ctx.restore();
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#8B1E24";
+  ctx.font = `bold 44px ${serif}`;
+  ctx.fillText(landmark.name,76,636);
+  ctx.fillStyle = "#2C2C2C";
+  ctx.font = `31px ${serif}`;
+  let line = "", y = 692;
+  for (const character of greeting) {
+    if (ctx.measureText(line+character).width>1048) {
+      ctx.fillText(line,76,y);
+      line = "";
+      y += 42;
+    }
+    line += character;
+  }
+  ctx.fillText(line,76,y);
+  return {canvas,illustrated};
+}
+
+$("story").onclick = tellStory;
+$("quiz").onclick = ()=>{ message("开启红烛微闯关","user"); openQuiz(); };
+$("postcard").onclick = ()=>{ message("定制校史明信片","user"); openPostcard(); };
+</script>
+</body>
+</html>
