@@ -66,18 +66,34 @@ export async function onRequest({request,env}) {
   const n=counts.get(ip)||0;
   if(n>=15||counts.size>=1000) return fail(429,"LIMIT");
   counts.set(ip,n+1);
+  if(!/^[!-~]+$/.test(key)) return fail(503,"KEY_FORMAT");
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),17000);
+  let stage="REQUEST";
   try {
-    const response=await fetch("https://api.deepseek.com/chat/completions",{
-      method:"POST",redirect:"error",signal:AbortSignal.timeout(17000),
+    const outgoing=new Request("https://api.deepseek.com/chat/completions",{
+      method:"POST",redirect:"manual",signal:controller.signal,
       headers:{"Content-Type":"application/json",Authorization:"Bearer "+key},
       body:JSON.stringify({model:"deepseek-flash",thinking:{type:"disabled"},stream:false,max_tokens:500,
         messages:[{role:"system",content:system+"\n仅回答陕师大校史相关问题。史先生指史念海，霍先生指霍松林。当前年份节点为"+year+"。"},
           ...turns.map(({role,content})=>({role,content})),{role:"user",content:question}]})
     });
+    stage="NETWORK";
+    const response=await fetch(outgoing);
+    if(response.status>=300 && response.status<400) return fail(502,"REDIRECT");
     if(!response.ok) return fail(502,"UPSTREAM_"+response.status);
-    const answer=(await response.json()).choices?.[0]?.message?.content;
+    stage="READ";
+    const raw=await response.text();
+    stage="NON_JSON";
+    const data=JSON.parse(raw);
+    if(data?.error) return fail(502,"UPSTREAM_ERROR");
+    stage="OUTPUT";
+    const answer=data?.choices?.[0]?.message?.content;
     if(typeof answer!=="string"||!answer.trim()||answer.includes(key)) return fail(502,"EMPTY");
     const chars=Array.from(answer.trim());
     return json(200,{answer:chars.length>250?chars.slice(0,249).join("")+"…":answer.trim()});
-  } catch {return fail(502,"UNAVAILABLE");}
+  } catch {
+    // 不返回异常原文、服务商响应或任何凭证。
+    return controller.signal.aborted ? fail(504,"TIMEOUT") : fail(502,stage);
+  } finally { clearTimeout(timer); }
 };
