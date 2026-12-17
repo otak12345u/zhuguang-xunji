@@ -110,7 +110,7 @@
     <section class="panel" aria-labelledby="chat-title">
       <div class="panel-head"><h2 id="chat-title">校史问答</h2><span class="status" id="engine" role="status">本地典藏</span></div>
       <div id="log" role="log" aria-label="对话记录" tabindex="0">
-        <p class="message">你好，我是烛光寻迹。你想从哪一段校史读起？</p>
+        <p class="message">你好，我是烛光寻迹。你想从哪一段校史读起？</p><p style="font-size:12px;color:#75685b">在线问答会将问题、所选年份和最近四轮问答发送至 DeepSeek，请勿填写个人隐私。闯关和明信片在本机完成。</p>
       </div>
       <form id="chat" class="compose">
         <input id="question" aria-label="校史提问" placeholder="例如：史念海先生研究什么？" maxlength="400" required>
@@ -122,9 +122,6 @@
 </main>
 <footer><span>烛光寻迹 · 高校“数智新技艺”参赛项目</span><a href="https://www.snu.edu.cn/xxgk/xxzc.htm" target="_blank" rel="noopener noreferrer">校史资料 · 陕西师范大学章程 ↗</a></footer>
 <script>
-// 仅在自己的本地副本填入智谱 API Key。发布到 GitHub Pages 时保留空字符串，网页源码对访客可见。
-const ZHIPU_API_KEY = "c7b633345a5f49c287e530b8ff957c74";
-
 const history = [
   [1944,"办学发端","陕西省立师范专科学校创立，为今日陕西师范大学的前身。","今日陕师大的历史，从一所培养教师的专科学校起笔。史地系就是当时开设的系科之一。如今历史文化学院沿着这条线索追溯自己的源头。读这一页校史，可以把目光放回师范教育的日常：先让一批学生有机会学习，再让他们有本领站上讲台。"],
   [1954,"西安师范学院","经政务院批准，学校沿革进入西安师范学院时期。","这块校牌有一段来路。1949 年，陕西省立师范专科学校与国立西北大学文学院教育系合并，成立西北大学师范学院。1952 年，学院独立设置。两年后，经政务院批准更名为西安师范学院。理解这段沿革，记住从合并到独立、再到更名的三个阶段，就能把几块相近的校牌分清。"],
@@ -139,24 +136,6 @@ const scholars = {
   "霍松林":"霍松林是陕师大的古典文学专家。1957 年，他出版《文艺学概论》，学校将其记为校史上第一部专著。他还指导过此后长期研究《史记》的张新科。从著书到带学生，可以读到陕师大古典文学与文艺学的学术传承。",
   "史念海":"史念海曾任陕师大历史系主任、副校长，是中国现代历史地理学的开拓者之一。他将历史地理研究论文结集为《河山集》。学校后来以这部著作为名创作话剧《河山》，把他的治学经历讲给今天的学生。"
 };
-const sources = [
-  "https://www.snu.edu.cn/xxgk/xxzc.htm",
-  "https://www.snu.edu.cn/xxgk/xxjj.htm",
-  "https://www.moe.gov.cn/srcsite/A02/zfs_gdxxzc/201503/t20150317_189396.html",
-  "https://www.snu.edu.cn/info/1272/26951.htm",
-  "https://www.snu.edu.cn/info/1373/31641.htm",
-  "https://www.snu.edu.cn/info/1481/37926.htm",
-  "https://www.snu.edu.cn/info/1272/40474.htm",
-  "https://www.snu.edu.cn/info/1233/35577.htm",
-  "https://www.snu.edu.cn/info/1233/75784.htm"
-];
-const system = `你是陕西师范大学《烛光寻迹》的校史向导。用温润、朴实的中文答复，每次不超过250字，输出纯文本。以下资料是回答史实的依据。区分史实与解读，材料不足时坦诚说明，勿虚构对话、人物经历、引文或来源。答题和明信片由页面交互处理。
-校训：${motto}。
-${history.map(([year,title,fact,story])=>`${year} 年｜${title}。${fact}${story}`).join("\n")}
-${spirit}
-${Object.values(scholars).join("\n")}
-可核查资料：${sources.join("\n")}`;
-
 const $ = id => document.getElementById(id);
 const log = $("log");
 const years = [...document.querySelectorAll(".year")];
@@ -190,6 +169,7 @@ function tellStory() {
   message(storyAt(yearIndex));
 }
 function localAnswer(question) {
+  question = question.replace(/史先生|史教授/g,"史念海").replace(/霍先生|霍教授/g,"霍松林");
   const selected = history.flatMap(([year],index)=>question.includes(String(year)) ? [storyAt(index)] : []);
   if (selected.length) return selected.join("\n\n");
   const matches = history.flatMap(([,,,story],index)=>{
@@ -226,19 +206,15 @@ function remember(question,answer) {
 }
 async function onlineAnswer(question) {
   const controller = new AbortController();
-  const timeout = setTimeout(()=>controller.abort(),9000);
+  const timeout = setTimeout(()=>controller.abort(),20000);
   try {
-    const response = await fetch("https://open.bigmodel.cn/api/paas/v4/chat/completions",{
-      method:"POST", signal:controller.signal, credentials:"omit",
-      headers:{"Content-Type":"application/json",Authorization:`Bearer ${ZHIPU_API_KEY.trim()}`},
-      body:JSON.stringify({model:"glm-4.7-flash",stream:false,max_tokens:600,temperature:.3,thinking:{type:"disabled"},messages:[
-        {role:"system",content:`${system}\n用户当前选中的年份：${years[yearIndex].textContent}。`},
-        ...turns,{role:"user",content:question}
-      ]})
+    const response = await fetch("./api/chat",{
+      method:"POST",signal:controller.signal,credentials:"omit",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({question,year:history[yearIndex][0],turns})
     });
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    const data = await response.json();
-    const answer = data.choices?.[0]?.message?.content;
+    if (!response.ok) throw new Error("HTTP "+response.status);
+    const {answer} = await response.json();
     if (typeof answer!=="string" || !answer.trim()) throw new Error("空回复");
     return limitReply(answer.trim());
   } finally { clearTimeout(timeout); }
@@ -254,11 +230,12 @@ $("chat").onsubmit = async event=>{
   message(question,"user");
   if (/^(?:开启|开始|参加|我要)?(?:红烛)?(?:微)?闯关[！!。\s]*$/.test(question)) return openQuiz();
   if (/明信片/.test(question) && (/定制|生成|制作|做|寄语|设计|想要|想弄/.test(question) || /^(?:校史)?明信片[。！!\s]*$/.test(question))) return openPostcard();
-  if (!ZHIPU_API_KEY.trim()) {
+  if (location.protocol==="file:" || location.hostname.endsWith(".github.io")) {
     const answer = limitReply(localAnswer(question));
     remember(question,answer);
     return message(answer);
   }
+  $("engine").textContent = "查阅中…";
   send.disabled = true;
   const pending = message("正在查阅校史…");
   try {
