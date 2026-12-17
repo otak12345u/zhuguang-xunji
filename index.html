@@ -78,11 +78,6 @@
     input,select{font-size:16px}
   }
   @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-  .connection {padding:9px 18px;border-bottom:1px solid var(--line);font-size:14px}
-  .connection summary {cursor:pointer;color:var(--red)}
-  .connection form {display:flex;gap:8px;flex-wrap:wrap;margin:9px 0}
-  .connection input {flex:1 1 160px;width:100%}
-  .connection p {color:var(--muted);font-size:13px}
 </style>
 </head>
 <body>
@@ -114,16 +109,6 @@
     </aside>
     <section class="panel" aria-labelledby="chat-title">
       <div class="panel-head"><h2 id="chat-title">校史问答</h2><span class="status" id="engine" role="status">本地典藏</span></div>
-      <details class="connection" id="connection">
-        <summary>DeepSeek 问答设置</summary>
-        <p>启用后，自由提问和最近四轮对话会发送给 DeepSeek，按用量计费。密钥仅在当前页面有效，刷新后清空。</p>
-        <form id="configure" autocomplete="off">
-          <input type="password" id="api-input" aria-label="DeepSeek API Key" autocomplete="off" placeholder="DeepSeek API Key" required>
-          <button class="action" type="submit">启用</button>
-          <button class="action" type="button" id="disconnect">清除密钥</button>
-        </form>
-        <p role="status" id="connection-note">未配置密钥，使用本地典藏。</p>
-      </details>
       <div id="log" role="log" aria-label="对话记录" tabindex="0">
         <p class="message">你好，我是烛光寻迹。你想从哪一段校史读起？</p>
       </div>
@@ -137,8 +122,8 @@
 </main>
 <footer><span>烛光寻迹 · 高校“数智新技艺”参赛项目</span><a href="https://www.snu.edu.cn/xxgk/xxzc.htm" target="_blank" rel="noopener noreferrer">校史资料 · 陕西师范大学章程 ↗</a></footer>
 <script>
-// 仅保存在本页运行内存中，切换密钥时清空模型对话上下文。
-let deepSeekKey = "";
+// 仅在自己的本地副本填入智谱 API Key。发布到 GitHub Pages 时保留空字符串，网页源码对访客可见。
+const ZHIPU_API_KEY = "c7b633345a5f49c287e530b8ff957c74";
 
 const history = [
   [1944,"办学发端","陕西省立师范专科学校创立，为今日陕西师范大学的前身。","今日陕师大的历史，从一所培养教师的专科学校起笔。史地系就是当时开设的系科之一。如今历史文化学院沿着这条线索追溯自己的源头。读这一页校史，可以把目光放回师范教育的日常：先让一批学生有机会学习，再让他们有本领站上讲台。"],
@@ -227,20 +212,6 @@ function localAnswer(question) {
 }
 
 const turns = [];
-const apiInput = $("api-input");
-const note = $("connection-note");
-function changeKey(value) {
-  deepSeekKey = value;
-  apiInput.value = "";
-  turns.length = 0;
-  setEngine(false);
-  note.textContent = value ? "已临时启用。发送问题后验证连接。" : "密钥已清除，使用本地典藏。";
-}
-$("configure").onsubmit = event => {
-  event.preventDefault();
-  changeKey(apiInput.value.trim());
-};
-$("disconnect").onclick = () => changeKey("");
 function setEngine(online) {
   $("engine").dataset.online = String(online);
   $("engine").textContent = online ? "在线智库" : "本地典藏";
@@ -257,10 +228,10 @@ async function onlineAnswer(question) {
   const controller = new AbortController();
   const timeout = setTimeout(()=>controller.abort(),9000);
   try {
-    const response = await fetch("https://api.deepseek.com/chat/completions",{
+    const response = await fetch("https://open.bigmodel.cn/api/paas/v4/chat/completions",{
       method:"POST", signal:controller.signal, credentials:"omit",
-      headers:{"Content-Type":"application/json",Authorization:`Bearer ${deepSeekKey}`},
-      body:JSON.stringify({model:"deepseek-flash",stream:false,max_tokens:600,temperature:.3,thinking:{type:"disabled"},messages:[
+      headers:{"Content-Type":"application/json",Authorization:`Bearer ${ZHIPU_API_KEY.trim()}`},
+      body:JSON.stringify({model:"glm-4.7-flash",stream:false,max_tokens:600,temperature:.3,thinking:{type:"disabled"},messages:[
         {role:"system",content:`${system}\n用户当前选中的年份：${years[yearIndex].textContent}。`},
         ...turns,{role:"user",content:question}
       ]})
@@ -283,25 +254,22 @@ $("chat").onsubmit = async event=>{
   message(question,"user");
   if (/^(?:开启|开始|参加|我要)?(?:红烛)?(?:微)?闯关[！!。\s]*$/.test(question)) return openQuiz();
   if (/明信片/.test(question) && (/定制|生成|制作|做|寄语|设计|想要|想弄/.test(question) || /^(?:校史)?明信片[。！!\s]*$/.test(question))) return openPostcard();
-  if (!deepSeekKey) {
+  if (!ZHIPU_API_KEY.trim()) {
     const answer = limitReply(localAnswer(question));
+    remember(question,answer);
     return message(answer);
   }
   send.disabled = true;
-  for (const field of $("configure").elements) field.disabled = true;
   const pending = message("正在查阅校史…");
   try {
     pending.textContent = await onlineAnswer(question);
     setEngine(true);
-    note.textContent = "最近一次提问已由 DeepSeek Flash 回复。";
   } catch {
     pending.textContent = limitReply(localAnswer(question));
     setEngine(false);
-    note.textContent = "在线请求未成功，本次使用本地典藏。下次提问会重试。";
   } finally {
     remember(question,pending.textContent);
     send.disabled = false;
-    for (const field of $("configure").elements) field.disabled = false;
     if (pending === log.lastElementChild) scrollLog();
   }
 };
@@ -397,7 +365,7 @@ function openPostcard() {
     event.preventDefault();
     const greeting = form.elements.greeting.value.trim();
     if (!greeting) { form.elements.greeting.focus(); return; }
-    const button = form.querySelector("button[type=submit]");
+    const button = form.querySelector("button");
     if (button.disabled) return;
     const status = form.querySelector("output");
     const landmark = landmarks[Number(select.value)];
