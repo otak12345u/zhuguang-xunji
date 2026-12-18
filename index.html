@@ -387,7 +387,7 @@ function reveal(){if(innerWidth<=760)$('desk').scrollIntoView({block:'start'});s
 function cite(parent,ids){
  const list=el('div','','refs');
  ids.forEach((id,i)=>get(id)?.refs.forEach(r=>{
- const [title,url]=sources[r],a=el('a','〔'+(i+1)+'〕'+title+' ↗');a.href='https://'+url;a.target='_blank';a.rel='noopener noreferrer';list.append(a)}));
+ const [title,url]=sources[r],a=el('a',title+' ↗');a.href='https://'+url;a.target='_blank';a.rel='noopener noreferrer';list.append(a)}));
  if(list.childNodes.length)parent.append(list)
 }
 function exhibit(n,id){
@@ -462,8 +462,20 @@ async function api(question,mode='chat'){
  try{
  const {track,role,seen,score,year}=state;
  const r=await fetch('./api/chat',{method:'POST',headers:{'Content-Type':'application/json'},signal:c.signal,body:JSON.stringify({mode,question,year,profile:{track,role,seen,score},turns:mode==='chat'?turns:[]})});
- const data=await r.json();if(!r.ok||!data.answer)throw Error(data.code||'EMPTY');return data
+ const data=await r.json();if(!r.ok||!data.answer)throw Error(data.code||'EMPTY');return cleanReply(data)
  }finally{clearTimeout(timer)}
+}
+function cleanReply(data){
+ const refs=new Set(data.refs||[]);
+ data.answer=data.answer.replace(/[ \t]*[〔【［\[]([^〕】］\]\n]{1,48})[〕】］\]]/gu,(whole,raw)=>{
+   const ids=raw.trim().split(/[\s,，、;；]+/);
+   if(!ids.every(id=>get(id)||/^(?:\d{1,3}|资料缺|资料不足|缺资料|无资料|资料缺失|id)$/i.test(id)))return whole;
+   ids.filter(get).forEach(id=>refs.add(id));
+   return '';
+ }).trim();
+ data.refs=[...refs];
+ if(!data.answer)throw Error('EMPTY');
+ return data;
 }
 function lamp(on){$('engine').dataset.online=String(on);$('engine').textContent=on?'在线智库':'本地典藏'}
 async function send(q){
