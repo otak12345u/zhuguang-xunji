@@ -51,7 +51,7 @@
   .shortcuts button:hover{border-color:var(--red);background:#f4e8df}
   .shortcuts b{color:var(--red);border:1px solid #c98d86;text-align:center;font:700 17px/32px var(--serif)}
   .shortcuts small{display:block;color:var(--muted)}
-  #log{height:clamp(320px,51vh,540px);overflow-y:auto;padding:16px 18px;overscroll-behavior:contain}
+  #log{height:clamp(320px,51vh,540px);overflow-y:auto;padding:16px 18px;overscroll-behavior-y:auto}
   .message{width:fit-content;max-width:min(100%,62ch);margin-bottom:12px;padding:10px 13px;border-radius:5px;background:#F1E8DA;white-space:pre-wrap;overflow-wrap:anywhere}
   .user{margin-left:auto;background:var(--red);color:var(--paper)}
   .activity{width:100%;max-width:100%;white-space:normal} .activity h3,.activity p{margin-bottom:8px}
@@ -262,6 +262,9 @@ footer{font-size:11px}.panel{border-radius:12px}
 .hero:after{background:linear-gradient(104deg,#f8f5ee 2%,#f8f5eef5 26%,#f8f5eeb8 48%,transparent 72%)}
 }
 }
+dialog:not([open]){display:none}
+#album.legacy[open]{display:block;position:fixed;top:5vh;left:3%;right:3%;margin:auto;max-height:88vh;overflow:auto;z-index:100;background:#F8F5EE;box-shadow:0 0 0 100vmax #0006}
+#log img.savedCard{display:block;width:100%;height:auto;-webkit-touch-callout:default;user-select:auto}
 </style>
 </head>
 <body>
@@ -308,6 +311,10 @@ footer{font-size:11px}.panel{border-radius:12px}
 <footer><span>烛光寻迹 · 高校“数智新技艺”参赛项目　·　封面为创作插画</span><a href="https://www.snnu.edu.cn/xxgk/xxjj.htm" target="_blank" rel="noopener noreferrer">校史资料 · 学校简介 ↗</a></footer>
 <dialog id="album" aria-label="我的红烛足迹"><button class="soft" id="close">关闭 ×</button><div id="book"></div><hr><div class="row"><button class="action" id="print">打印 / 存为 PDF</button><button id="reset" class="soft">清除本机足迹</button></div></dialog>
 <script>
+if(typeof Element!=='undefined'&&!Element.prototype.replaceChildren){
+ Element.prototype.replaceChildren=function(){this.textContent='';this.append.apply(this,arguments)};
+}
+
 const motto="厚德、积学、励志、敦行";
 const sources=[
 ["学校简介","www.snnu.edu.cn/xxgk/xxjj.htm"],
@@ -361,12 +368,12 @@ function rank(s){
 const $=id=>document.getElementById(id),log=$('log'),years=[...document.querySelectorAll('.year')],turns=[];
 const keyName='zhuguang.2',ranks=['红烛追光者','红烛追光者','红烛点灯人','红烛传人'];
 let state={role:'访客',track:'学校沿革',seen:[],records:[],cards:[],route:[],index:0,score:null,year:1944},busy=false,task=null;
-try{Object.assign(state,JSON.parse(localStorage.getItem(keyName)||'{}'))}catch{}
+try{Object.assign(state,JSON.parse(localStorage.getItem(keyName)||'{}'))}catch(ignored){}
 const el=(tag,text='',cls='')=>{const n=document.createElement(tag);n.className=cls;n.textContent=text;return n};
 function btn(text,fn,cls='soft'){const b=el('button',text,cls);b.type='button';b.onclick=()=>fn(b);return b}
 const label=id=>get(id)?(/^\d/.test(id)?id+' · ':'')+get(id).title:'';
 function save(){
- try{localStorage.setItem(keyName,JSON.stringify(state))}catch{$('store').textContent='当前浏览器仅保留本次记录'}
+ try{localStorage.setItem(keyName,JSON.stringify(state))}catch(ignored){$('store').textContent='当前浏览器仅保留本次记录'}
  $('progress').value=state.seen.length;$('meter').textContent=state.seen.length+' / '+archive.length;
  $('resume').hidden=!state.route.length||state.index>=state.route.length;
  $('resume').textContent='继续上次导览 · '+(state.index+1)+'/3';
@@ -386,7 +393,7 @@ function message(t='',cls=''){const n=el('div',t,'message '+cls);log.append(n);s
 function reveal(){if(innerWidth<=760)$('desk').scrollIntoView({block:'start'});scrollLog()}
 function cite(parent,ids){
  const list=el('div','','refs');
- ids.forEach((id,i)=>get(id)?.refs.forEach(r=>{
+ ids.forEach((id,i)=>(get(id)||{refs:[]}).refs.forEach(r=>{
  const [title,url]=sources[r],a=el('a',title+' ↗');a.href='https://'+url;a.target='_blank';a.rel='noopener noreferrer';list.append(a)}));
  if(list.childNodes.length)parent.append(list)
 }
@@ -415,8 +422,8 @@ function guide(ids,rest,start=0){
 }
 function mix(arr){let a=arr.slice();for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[j],a[i]]=[a[i],a[j]]}return a}
 function quiz(ids=[],rest=[]){
- if(task?.isConnected){task.scrollIntoView({block:'nearest'});return}
- const prev=state.records[0];const topics=distinct([...ids,...(prev?.miss||[]),...mix(state.seen.filter(x=>!prev?.topics.includes(x))),...mix(tracks[state.track].filter(x=>!prev?.topics.includes(x))),...mix(archive.map(d=>d.id))]).slice(0,3);
+ if(task&&task.isConnected){task.scrollIntoView({block:'nearest'});return}
+ const prev=state.records[0];const topics=distinct([...ids,...(prev&&prev.miss||[]),...mix(state.seen.filter(x=>!prev||!prev.topics.includes(x))),...mix(tracks[state.track].filter(x=>!prev||!prev.topics.includes(x))),...mix(archive.map(d=>d.id))]).slice(0,3);
  const box=task=message('','activity');let i=0,score=0,miss=[];
  function ask(){
  const d=get(topics[i]);box.replaceChildren(el('small','红烛微闯关　/　'+(i+1)+' OF 3'),el('h3',d.q));
@@ -450,14 +457,14 @@ function local(q){
  if(/足迹|报告|纪念册/.test(q))actions.push({type:'album'});
  if(actions.length)return {answer:'已安排'+actions.map(a=>names[a.type]).join(' → ')+'。',actions};
  if(/这年|这一年|选中|讲个故事/.test(q))hits.unshift(String(state.year));
- if(!hits.length&&/他|刚才|继续/.test(q)&&state.seen.length)hits.push(state.seen.at(-1));
+ if(!hits.length&&/他|刚才|继续/.test(q)&&state.seen.length)hits.push(state.seen[state.seen.length-1]);
  if(/简史|沿革|学校简介|发展历程/.test(q))return {answer:archive.slice(0,6).map(d=>d.id+' · '+d.title).join('\n'),refs:['1944','1954','1960','1978','2005','2017']};
  return hits.length?{answer:get(hits[0]).fact,refs:[hits[0]]}:{answer:'本地典藏暂时查不到这项细节。试试“生科院从何而来”或“带我走一条人文路线”。'}
 }
 const names={lookup:'查阅史料',guide:'规划导览',quiz:'选题闯关',postcard:'定制明信片',album:'足迹报告'};
-function signature(){return [state.track,state.seen.join(),state.score,state.cards[0]?.name].join('|')}
+function signature(){return [state.track,state.seen.join(),state.score,(state.cards[0]||{}).name].join('|')}
 async function api(question,mode='chat'){
- if(location.protocol==='file:'||location.hostname.endsWith('.github.io')||!navigator.onLine||$('offline').checked)throw Error('LOCAL');
+ if(location.protocol==='file:'||location.hostname.endsWith('.github.io')||navigator.onLine===false||$('offline').checked)throw Error('LOCAL');
  const c=new AbortController(),timer=setTimeout(()=>c.abort(),29000);
  try{
  const {track,role,seen,score,year}=state;
@@ -481,7 +488,7 @@ function lamp(on){$('engine').dataset.online=String(on);$('engine').textContent=
 async function send(q){
  if(busy||!q)return;busy=true;$('chat').querySelector('button').disabled=true;
  const hint=Object.keys(tracks).find(t=>q.includes(t))||infer(q);if(hint&&(hint!=='学校沿革'||q.includes('学校沿革')))$('track').value=state.track=hint;
- const role=q.match(/(?:我是|我是一名|作为).*?(新生|校友|教师|在校生)/)?.[1];if(role)$('role').value=state.role=role;
+ const role=(q.match(/(?:我是|我是一名|作为).*?(新生|校友|教师|在校生)/)||[])[1];if(role)$('role').value=state.role=role;
  save();message(q,'user');const n=message('正在翻阅校史…');$('engine').textContent='查阅中…';reveal();
  let data,err;
  try{data=await api(q);lamp(true)}catch(e){err=e.message;data=local(q);lamp(false)}
@@ -507,7 +514,7 @@ async function send(q){
  }finally{busy=false;$('chat').querySelector('button').disabled=false}
 }
 $('chat').onsubmit=e=>{e.preventDefault();if(!busy){const q=$('question').value.trim();$('question').value='';send(q)}};
-function fallbackWish(){const id=state.seen.at(-1);return id?'愿你从「'+get(id).title+'」这一页出发，带着自己的问题走得更远。':'愿你在长安读过的每一页，都照亮往后的讲台。'}
+function fallbackWish(){const id=state.seen[state.seen.length-1];return id?'愿你从「'+get(id).title+'」这一页出发，带着自己的问题走得更远。':'愿你在长安读过的每一页，都照亮往后的讲台。'}
 async function makeWish(place=''){
  const data=await api('请为我的红烛足迹写一句寄语。'+place,'wish');
  return data.answer.replace(/[\r\n]/g,'').slice(0,52)
@@ -524,22 +531,27 @@ function album(){
  const ai=btn('生成 AI 寄语',async()=>{
  ai.disabled=true;ai.textContent='正在写寄语…';const id=signature();
  try{const w=await makeWish();if(id===signature()){state.wish=w;state.wishID=id;quote.textContent=w;save();ai.textContent='已生成 · 再写一句'}}
- catch{ai.textContent='当前使用本地寄语 · 重试'}finally{ai.disabled=false}
+ catch(ignored){ai.textContent='当前使用本地寄语 · 重试'}finally{ai.disabled=false}
  });b.append(ai);
  if(state.records.length>1)b.append(el('p','历次勋章 · '+distinct(state.records.map(r=>ranks[r.score])).join('、')));
  if(state.seen.length)b.append(el('h3','沿途典藏 · 按初读顺序'));
- state.seen.forEach(id=>{let d=get(id);const line=el('section','','entry');line.append(el('strong',label(id)+(last?.miss.includes(id)?'　· 建议复习':'')),el('p',d.fact));cite(line,[id]);b.append(line)});
+ state.seen.forEach(id=>{let d=get(id);const line=el('section','','entry');line.append(el('strong',label(id)+(last&&last.miss.includes(id)?'　· 建议复习':'')),el('p',d.fact));cite(line,[id]);b.append(line)});
  if(state.cards.length){b.append(el('h3','寄语收藏'));state.cards.forEach(c=>b.append(el('p',c.name+' · '+c.text)))}
  if(!state.seen.length)b.append(el('p','从时间轴点选一个年份，或开启一条导览，把第一站收进册中。'));
- $('album').showModal();$('album').scrollTop=0
+ const dlg=$('album');if(dlg.showModal)dlg.showModal();else{dlg.classList.add('legacy');dlg.setAttribute('open','')}$('album').scrollTop=0
 }
 $('print').onclick=()=>window.print();
-$('reset').onclick=()=>{if(confirm('清除本机的足迹、寄语、成绩和本页对话？')){try{localStorage.removeItem(keyName)}catch{}location.reload()}};
-$('close').onclick=()=>$('album').close();
+$('reset').onclick=()=>{if(confirm('清除本机的足迹、寄语、成绩和本页对话？')){try{localStorage.removeItem(keyName)}catch(ignored){}location.reload()}};
+$('close').onclick=()=>$('album').close ? $('album').close() : $('album').removeAttribute('open');
 $('foot').onclick=$('journal').onclick=album;
 $('story').onclick=story;$('quiz').onclick=()=>quiz();$('postcard').onclick=()=>openPostcard();
 $('start').onclick=()=>send('我是'+state.role+'，按“'+state.track+'”主题为我规划三站导览，结束后安排微闯关。');
 $('resume').onclick=()=>guide(state.route,state.next||[],state.index);
+if(location.protocol==='file:'||location.hostname.endsWith('.github.io')){
+ $('offline').checked=true;$('offline').disabled=true;
+ $('offline').parentNode.parentNode.lastChild.textContent='本地典藏 · 可体验导览、校史问答、闯关与明信片。';
+ lamp(false);
+}
 $('offline').onchange=()=>{turns.length=0;lamp(false)};
 for(const k of ['track','role']){$(k).value=state[k];$(k).onchange=()=>{state[k]=$(k).value;save()}}
 save();
@@ -570,7 +582,7 @@ function openPostcard(plan={},rest=[]) {
   form.querySelector('.wish-list').prepend(btn('AI 写寄语',async b=>{
     b.disabled=true;b.textContent='正在写…';
     try{form.elements.greeting.value=await makeWish(landmarks[select.value].name);b.textContent='AI 再写一句'}
-    catch{b.textContent='AI 暂不可用 · 重试'}finally{b.disabled=false}
+    catch(ignored){b.textContent='AI 暂不可用 · 重试'}finally{b.disabled=false}
   }));
   select.onchange = ()=>{ form.elements.photo.value = ""; };
   form.onsubmit = async event=>{
@@ -606,9 +618,20 @@ function openPostcard(plan={},rest=[]) {
           const link = document.createElement("a");
           link.href = result.canvas.toDataURL("image/png");
           link.download = `烛光寻迹-${landmark.name}.png`;
+          if(/MicroMessenger|QQ\/|QQBrowser|HarmonyOS/i.test(navigator.userAgent)||!('download' in link)){
+            let img=figure.querySelector('img.savedCard');
+            if(!img){
+              img=document.createElement('img');img.className='savedCard';img.alt=landmark.name+'纪念明信片';
+              img.onload=()=>{result.canvas.hidden=true;result.canvas.style.display='none';img.scrollIntoView({block:'nearest'})};
+              figure.insertBefore(img,result.canvas);
+            }
+            img.src=link.href;
+            saveStatus.textContent='请长按明信片保存到相册。如果没有保存选项，可截图留念。';
+            return;
+          }
           link.click();
           saveStatus.textContent = "";
-        } catch {
+        } catch(ignored){
           saveStatus.textContent = "浏览器允许预览这张本地照片。若要下载，请用「选用本机照片」选取同一文件，再生成一次。";
           form.elements.photo.focus({preventScroll:true});
           form.scrollIntoView({block:"nearest"});
@@ -619,7 +642,7 @@ function openPostcard(plan={},rest=[]) {
       figure.append(btn('查看红烛足迹',album));form.after(figure);if(rest.length){execute(rest);rest=[]}
       status.textContent = "明信片已生成。";
       figure.scrollIntoView({block:"nearest"});
-    } catch { status.textContent = "明信片生成失败，请重试。"; }
+    } catch(ignored){ status.textContent = "明信片生成失败，请重试。"; }
     finally { button.disabled = false; }
   };
   log.append(form);reveal();
@@ -688,7 +711,7 @@ async function makePostcard(landmark,greeting,file) {
     ctx.filter = "none";
     ctx.fillStyle = "#A4542C24";
     ctx.fillRect(56,56,1088,510);
-  } catch {
+  } catch(ignored){
     illustrated = true;
     paintCandle(ctx,landmark.colors);
   }
@@ -741,7 +764,7 @@ $('readHere').onclick=()=>{$('story').click();$('desk').scrollIntoView({block:'s
 document.querySelectorAll('[data-ask]').forEach(chip=>chip.onclick=()=>{
  if($('chat').querySelector('button').disabled)return;
  $('question').value=chip.textContent;
- $('chat').requestSubmit();
+ $('chat').querySelector('button').click();
 });
 
 </script>
