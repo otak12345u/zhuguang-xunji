@@ -473,7 +473,7 @@ function local(q){
  if(/足迹|报告|纪念册/.test(q))actions.push({type:'album'});
  if(actions.length)return {answer:'已安排'+actions.map(a=>names[a.type]).join(' → ')+'。',actions};
  if(/这年|这一年|选中|讲个故事/.test(q))hits.unshift(String(state.year));
- if(!hits.length&&/他|刚才|继续/.test(q)&&state.seen.length)hits.push(state.seen[state.seen.length-1]);
+ if(!hits.length&&/他|她|刚才|继续/.test(q)&&state.seen.length)hits.push(state.seen[state.seen.length-1]);
  if(/简史|沿革|学校简介|发展历程/.test(q))return {answer:archive.slice(0,6).map(d=>d.id+' · '+d.title).join('\n'),refs:['1944','1954','1960','1978','2005','2017']};
  return hits.length?{answer:get(hits[0]).fact,refs:[hits[0]]}:{answer:'本地典藏暂时查不到这项细节。试试“生科院从何而来”或“带我走一条人文路线”。'}
 }
@@ -559,8 +559,16 @@ function cleanReply(data){
 function lamp(on){$('engine').dataset.online=String(on);$('engine').textContent=on?'在线智库':'本地典藏'}
 // 由公开师资目录生成的姓名到官方页面的索引，不储存联系方式
 const counselorPaths={"陈思雨": "info/1126/5260.htm", "董俊麟": "info/1126/11794.htm", "杜文博": "info/1126/15604.htm", "梁星": "info/1126/5261.htm", "王君": "info/1126/5264.htm", "王雅茹": "info/1126/5265.htm", "卫瑞": "info/1126/11774.htm", "张迪": "info/1126/5258.htm", "张馨怡": "info/1126/15614.htm"};
+function riskyAddress(value){
+ const t=String(value).normalize('NFKC').replace(/[\s\u200b-\u200f\ufeff*_\x60]/g,'').replace(/其他|吉他|排他|利他|维他命|他人|他校|他国|他乡|他处|他者/g,'');
+ return /[他她]|先生|女士|小姐|男士|男教师|女教师|[男女](?:老师|教授|导师|讲师|学者|辅导员|博士|科学家|副教授)|性别|(?:是|为|系)(?:一位|一名|一个)?[男女](?:性|生|的|[，。；、]|$)|[，、（][男女][，、）]|(?:男性|女性)(?!化)|\b(?:he|him|his|she|her|hers|mrs?|ms|miss)\b/i.test(t)
+}
+function neutralQuestion(s){
+ return s.replace(/其他|吉他|他人|[他她](?!们)/g,m=>m.length===1?'这位老师':m)
+}
+
 const profileNotes={
- 张馨怡:{path:'info/1126/15614.htm',short:'张馨怡老师是陕西师范大学生命科学学院2026级本科生辅导员，研究方向是思想政治教育。',more:'如果你是想确认“她带的是我们班吗”，学院的岗位分工表里写得更细。她负责这一届非公费师范生的思想政治教育工作。表里没有逐一列出班级，具体到某个班，还得看年级通知。',role:'学院的分工表写得更具体，张馨怡老师负责2026级非公费师范生的思想政治教育工作。这是她在学院承担的工作，个人主页另列的研究方向是思想政治教育。'},
+ 张馨怡:{path:'info/1126/15614.htm',short:'张馨怡老师是陕西师范大学生命科学学院2026级本科生辅导员，研究方向是思想政治教育。',more:'如果你想确认具体的班级，学院的分工表里还有一条线索。张馨怡老师负责这一届非公费师范生的思想政治教育工作，具体到班级可以再看年级通知。',role:'学院的分工表写得更具体，张馨怡老师负责2026级非公费师范生的思想政治教育工作。这是张老师在学院承担的工作，个人主页另列的研究方向是思想政治教育。'},
  刘念:{path:'info/1106/5109.htm',short:'刘念老师是陕西师范大学生命科学学院副教授，主要研究昆虫的分子进化与系统发育。',more:'拿蜻蜓来说，两种蜻蜓外形相似，就一定亲缘更近吗？要回答这个问题，还可以比较它们的遗传信息。刘念老师主持过一项关于蜻科昆虫的研究，用线粒体基因组来探讨这些昆虫之间的亲缘关系。\n\n这样看，“分子系统发育”就容易理解了。它有点像给不同物种修一份家谱，线索藏在遗传序列里。',role:'除了研究蜻科昆虫的演化关系，刘念老师还主持过生物信息学课程的教学改革项目，探索怎样把案例带进课堂。'}
 };
 function profileCard(person,q){
@@ -583,7 +591,7 @@ function teacherRoute(q){
  const t=q.replace(/[\s，。？！、,.?!“”「」]/g,'');
  if(lastTeacher&&!Object.keys(staffIndex).some(n=>t.includes(n))&&/^(那|再说说)?(他|她|这位老师|这位教授|其)(的)?(研究|职称|主要|是|做|个人|简介|教|哪个|属于|主页|学术)/.test(t)&&(!site||site[1]===lastTeacher.site))return lastTeacher;
  const people=Object.keys(staffIndex).filter(n=>t.includes(n)&&(
-   t===n||t.endsWith(n)||['辅导员','导员','负责','带哪','教什么','怎么样','哪一届','在哪','简历','职务','哪个','主要','带的','有','带几'].some(v=>t.includes(n+v))||t.includes(n+'老师')||t.includes(n+'教授')||t.includes(n+'的')||
+   t===n||t.endsWith(n)||['辅导员','导员','负责','带哪','教什么','怎么样','哪一届','在哪','简历','职务','哪个','主要','带的','有','带几'].some(v=>t.includes(n+v))||t.includes(n+'性别')||t.includes(n+'先生')||t.includes(n+'女士')||t.includes(n+'老师')||t.includes(n+'教授')||t.includes(n+'的')||
    t.includes(n+'是')||t.includes(n+'研究')||t.includes(n+'在哪')||t.includes(n+'简介')||t.includes(n+'做')||t.includes(n+'副教授')||t.includes(n+'个人')
  )).sort((a,b)=>b.length-a.length);
  if(!people.length)return null;
@@ -609,6 +617,7 @@ function autoRoute(q){
  if(localOnly||$('offline').checked||navigator.onLine===false){const p=teacherRoute(q);return p?.site==='lifesci'&&Object.hasOwn(profileNotes,p.person)?p:null}
  const t=q.replace(/^(你好|您好)[，,\s]*/,'').replace(/\s/g,''),hit=identify(t),teacher=teacherRoute(t);
  if(teacher&&teacher!==lastTeacher)return teacher;
+ if(lastTeacher&&/^(?:那|请问|所以)?(?:他|她|这位老师|这位教授)/.test(t)&&!hit)return {...lastTeacher,previous:focusSite?.anchor};
  const person=freeName(t,hit);
  if(person&&!teacher)return {site:hit?.[1]||'www',person,topic:'师资'};
  if(!hit&&focusSite?.site==='lifesci'&&!focusSite.person&&/谁带|谁负责|公费|辅导员|导员/.test(t))return {site:'lifesci',topic:'师资',previous:focusSite.anchor};
@@ -655,6 +664,10 @@ async function consult(q,lookup,node){
  if(person&&data.resolved&&sites.some(x=>x[1]===data.resolved)){site=data.resolved;lookup={...lookup,site};who=label(site)+' · '+person}
  lastTeacher=person?lookup:null;
  focusSite={pending:!!data.unavailable,site,person,compare,path:lookup.path,topic:lookup.topic,anchor:lookup.previous&&/精简|总结|概括|展开|详细|一句话|继续|通俗|简短/.test(q)?lookup.previous:q.slice(0,160)};
+ if(person&&riskyAddress(data.answer)){
+  const safe=site==='lifesci'&&profileCard(person,q);
+  data=safe||{answer:'这段人物介绍的称谓需要核对，可以先查看下方的学院原文。',web:data.web,kind:'links'};
+ }
  node.textContent=data.answer;
  $('question').placeholder=person?'还想了解这位老师的哪些事？':'还想了解什么？';
  node.append(el('small',who+' · '+({summary:'官网原文整理',excerpt:'官网原文节选',snapshot:'资料摘编 · 非实时',links:'官网线索'}[data.kind]||'官网查询'),'trace'));
@@ -690,6 +703,7 @@ async function send(q,lookup=autoRoute(q)){
  let data,err;
  try{data=await api(q);lamp(true)}catch(e){err=e.message;data=local(q);lamp(false)}
  try{
+ if(riskyAddress(data.answer)&&!data.actions?.length){const t=teacherRoute(q);if(t?.site){await consult(q,t,n);return}}
  const {answer,refs=[],actions=[],trace=[]}=data;n.textContent=answer;
  if(!actions.length&&needsWeb(q)&&!localOnly&&!$('offline').checked&&navigator.onLine!==false&&/未直接|没有直接|没能找到|缺少资料|没有找到|未找到|未收录|没有收录|未能查到|未检索|没有检索|资料不足|暂无|暂时查不到|无法确认|无法确定|没有提及|未提及|未记载|没有记载|没有关于|缺乏|查不到/.test(answer)){
   const unit=identify(q)||sites[0];
