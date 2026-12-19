@@ -78,7 +78,7 @@ export default async function chat(request,context) {
   if(!/^application\/json(?:;|$)/i.test(request.headers.get("content-type")||"")) return fail(415,"JSON_ONLY");
   if(Number(request.headers.get("content-length"))>24576) return fail(413,"SIZE");
   const key=env.DEEPSEEK_API_KEY?.trim();
-  if(!key) return fail(503,"CONFIG");
+
   let body;
   try {
     const reader=request.body.getReader(), decoder=new TextDecoder();
@@ -103,6 +103,11 @@ export default async function chat(request,context) {
   const n=counts.get(ip)||0;
   if(n>=15||counts.size>=1000) return fail(429,"LIMIT");
   counts.set(ip,n+1);
+  if(body.mode==='official'){
+    const data=await schoolSearch(question,body.site,body.topic);
+    return data?json(200,data):fail(400,'SITE')
+  }
+  if(!key)return fail(503,'CONFIG');
   if(!/^[!-~]+$/.test(key))return fail(503,"KEY_FORMAT");
   const p=body.profile||{};
   const profile={track:Object.hasOwn(tracks,p.track)?p.track:"学校沿革",role:["新生","在校生","校友","访客","教师"].includes(p.role)?p.role:"访客",
@@ -160,4 +165,113 @@ export default async function chat(request,context) {
     actions.sort((a,b)=>['guide','quiz','postcard','album'].indexOf(a.type)-['guide','quiz','postcard','album'].indexOf(b.type));
     return json(200,{answer:Array.from(answer).slice(0,wish?42:250).join(''),refs,actions,trace});
   }catch{return fail(502,ctrl.signal.aborted?'TIMEOUT':stage)}finally{clearTimeout(timer)}
+}
+
+const sites=[["陕西师范大学", "www", []], ["学校新闻网", "news", ["陕师大新闻网", "学校新闻"]], ["马克思主义学部", "fmarxism", ["马学部"]], ["教育学部", "edu", ["教育学院"]], ["马克思主义学院", "marxism", ["马院"]], ["哲学学院", "zxxy", ["哲学院"]], ["国家安全学院（政法与公共管理学院）", "sns", ["国安院", "政法与公共管理学院", "政法学院"]], ["文学院", "lit", ["文学系"]], ["历史学部", "his", ["历史学院", "历史文化学院"]], ["心理学院", "psych", ["心理学部", "心理系"]], ["外国语学院", "www.wyxy", ["外院", "外语学院"]], ["数学与统计学院", "maths", ["数统院", "数学学院", "数统学院"]], ["物理学与信息技术学院", "wuli", ["物信院", "物理学院"]], ["化学化工学院", "chem", ["化院", "化学学院", "化工学院"]], ["材料科学与工程学院", "mse", ["材料学院", "材料院"]], ["生命科学学院", "lifesci", ["生科院", "生命科学院", "生科大楼", "生科学院", "生物学院", "生科系"]], ["地理科学与旅游学院", "geog", ["地旅院", "地理学院", "地旅学院"]], ["人工智能与计算机学院", "ccs", ["计科院", "计算机学院", "人工智能学院", "计院"]], ["新闻与传播学院", "cxinw", ["新传院", "新传学院", "新闻学院"]], ["体育学院", "tyxy", ["体院"]], ["音乐学院", "music", ["音院"]], ["美术学院", "meishuxy", ["美院"]], ["国际商学院", "ibs", ["国商院", "商学院"]], ["国际中文教育学院", "iscs", ["国际汉学院"]], ["食品工程与营养科学学院", "spgcx", ["食品学院", "食品院"]], ["民族教育学院", "mjy", []], ["教师发展学院", "jsfz", []], ["区域国别研究院", "qygb", []], ["塞格德国际学院", "sgdgj", []], ["教师干部培训学院", "xbsp", []], ["远程教育学院", "www.cde", []], ["基础实验教学中心", "jcsy", []], ["哲学书院", "zxsy", []]];
+const baseOf=h=>'https://'+h+'.snnu.edu.cn/';
+const topics={
+ '综合':/新闻动态|学院新闻|综合新闻|学院要闻|学术动态|学院动态|学校要闻/,
+ '通知':/通知|公告|公示|通告|安排|tzgg/i,
+ '师资':/教学科研人员|师资|教师名录|教师队伍|导师|教授|教师风采|专任教师|教师介绍|教师简介|专家学者|师资力量/,
+ '简介':/学校简介|学院简介|学部简介|学院概况|学校概况|学部概况|历史沿革|学院介绍|书院简介|中心简介|发展历程|研究院简介/,
+ '科研':/研究成果|科研|实验室|学术|讲座|报告会|研究进展|科学研究|研究平台/,
+ '招生':/招生|复试|录取|调剂|推免|招收|考研/
+};
+function pickTopic(q){
+ if(/讲座|学术报告|科研成果|实验室/.test(q))return '科研';
+ if(/招生|复试|录取|调剂|推免|招收|考研/.test(q))return '招生';
+ if(/通知|公告|公示|通告/.test(q))return '通知';
+ if(/师资|教授|老师|教师|导师|研究方向|师生/.test(q))return '师资';
+ if(/简介|介绍|概况|沿革|成立|始建|建院|历史/.test(q))return '简介';
+ if(/学术|科研|研究进展/.test(q))return '科研';
+ return '综合'
+}
+function identify(q){
+ return sites.slice().sort((a,b)=>b[0].length-a[0].length).find(([n,h,aliases])=>h!=='www'&&[n,...aliases].some(s=>q.includes(s)))
+}
+
+const pageCache=new Map();
+function plain(s){
+ return s.replace(/<[^>]*>/g,' ').replace(/&(?:nbsp|ensp|emsp);/gi,' ').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#(\d{1,6});/g,(_,n)=>String.fromCodePoint(+n)).replace(/\s+/g,' ').trim()
+}
+function safePath(h,href,base){
+ try{
+  const url=new URL(href,base);
+  if(!['http:','https:'].includes(url.protocol)||url.hostname!==h+'.snnu.edu.cn'||url.port||url.username||url.password||url.search||!/^\/[a-z0-9_.\/-]+\.html?$/i.test(url.pathname))return '';
+  return baseOf(h)+url.pathname.slice(1)
+ }catch{return ''}
+}
+function parsePage(html,h,url){
+ html=html.replace(/<!--[\s\S]*?-->|<(script|style|noscript)\b[^>]*>[\s\S]*?<\/\1>/gi,' ');
+ const links=new Map();
+ for(const m of html.matchAll(/<a\b([^>]{0,1800})>([\s\S]*?)<\/a\s*>/gi)){
+  const attr=k=>(m[1].match(new RegExp('(?:^|\\s)'+k+'\\s*=\\s*["\\x27]([^"\\x27]+)','i'))||[])[1]||'';
+  const u=safePath(h,attr('href'),url);
+  if(!u||u===url||links.has(u))continue;
+  let title=plain(attr('title')||m[2]).slice(0,125);
+  if(/^(更多|more|查看全部)/i.test(title)&&/tzgg/i.test(u))title='通知公告';
+  if(title.length>1&&!/^(更多|more|首页|下一页|上一页|返回首页|查看详情|网站首页)/i.test(title))links.set(u,{url:u,title});
+  if(links.size>=350)break;
+ }
+ const main=html.split(/id=["']vsb_content["']/i)[1];
+ return {links:[...links.values()],text:main?plain(main.slice(main.indexOf('>')+1).split(/<\/div>/i)[0]).slice(0,5500):''};
+}
+async function page(h,url,signal){
+ const hit=pageCache.get(url);
+ if(hit&&Date.now()-hit.time<300000)return hit;
+ const res=await fetch(url,{redirect:'manual',signal,headers:{Accept:'text/html'}});
+ if(!res.ok||!res.body||!/(text\/html|application\/xhtml)/i.test(res.headers.get('content-type')||''))throw Error('site');
+ const reader=res.body.getReader(),dec=new TextDecoder();let count=0,raw='';
+ for(;;){
+  const {done,value}=await reader.read();if(done)break;
+  count+=value.byteLength;if(count>800000){await reader.cancel();throw Error('size')}
+  raw+=dec.decode(value,{stream:true});
+ }
+ const data=parsePage(raw+dec.decode(),h,url);
+ if(!data.links.length&&!data.text)throw Error('empty');
+ if(pageCache.size>=90)pageCache.delete(pageCache.keys().next().value);
+ const item={...data,time:Date.now()};pageCache.set(url,item);return item
+}
+async function schoolSearch(q,h,kind){
+ const site=sites.find(x=>x[1]===h);
+ if(!site||!Object.hasOwn(topics,kind))return null;
+ const [name,,aliases]=site,home=baseOf(h),ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),11500);
+ const failed={answer:name+'官网暂时未能读取。可以直接打开官网查看。',web:[{url:home,title:name+'官网'}],unavailable:true};
+ try{
+  const root=await page(h,home,ctrl.signal);
+  const article=x=>/\/info\/|\/content\/|\/\d{4,}\.html?/i.test(x.url);
+  const category=x=>topics[kind].test(x.title+' '+x.url.slice(home.length));
+  const sections=root.links.filter(x=>!article(x)&&category(x)).sort((a,b)=>priority(b)-priority(a));
+  function priority(x){return /教学科研人员|教师名录|专任教师|学校简介|学院简介|学部简介|\/tzgg[./]/.test(x.title+x.url)?2:1}
+  const detail=await Promise.all(sections.slice(0,2).map(x=>page(h,x.url,ctrl.signal).catch(()=>null)));
+  const entries=[...new Map([...detail.flatMap(d=>d?.links||[]),...root.links].map(x=>[x.url,x])).values()];
+  let query=q;
+  for(const word of [name,...aliases,'陕西师范大学','陕师大'])query=query.split(word).join(' ');
+  query=query.replace(/^\s*·\s*(综合|通知|师资|简介|科研|招生)/,' ');
+  const terms=query.replace(/学校官网|学院官网|查一下|帮我|请问|官网|查询|搜索|查查|最新|近期|最近|有哪些|有什么|老师|教授|研究方向|的|关于|一下|学院|学校|查|请|通知公告|通知|公告|师资|简介|新闻|动态|介绍|队伍|情况|是什么|有没有/g,' ').match(/[\u4e00-\u9fa5a-zA-Z0-9]{2,}/g)||[];
+  function score(x){
+   let s=0;for(const t of terms){
+    if(x.title.includes(t))s+=10+t.length;
+    else for(let i=0;i<t.length-1;i++)if(x.title.includes(t.slice(i,i+2)))s++;
+   }return s
+  }
+  let hits=entries.filter(x=>score(x)>0&&(article(x)||x.title.length>2)).sort((a,b)=>score(b)-score(a));
+  const targeted=hits.length>0;
+  if(!targeted)hits=entries.filter(x=>article(x)&&(category(x)||kind==='综合'));
+  if(kind==='简介'&&!targeted)hits=[];
+  const results=[...new Map([...hits.slice(0,5),...sections.slice(0,2)].map(x=>[x.url,x])).values()];
+  let answer=targeted?'按关键词找到以下官网页面。':terms.length?'没有找到明确匹配的标题，以下是相关栏目或页面。':'以下是官网当前可读的栏目或条目，按页面顺序列出。';
+  if(!results.length)answer='当前公开页面未找到匹配内容，可到官网继续查阅。';
+  if(sections.length&&!detail.some(Boolean))answer+='\n栏目页暂未读取成功，仅列首页匹配结果。';
+  const top=hits[0];
+  let text=kind==='简介'&&!targeted?detail[0]?.text:'';
+  if(targeted&&top&&article(top)&&!ctrl.signal.aborted)text=(await page(h,top.url,ctrl.signal).catch(()=>null))?.text;
+  if(text&&text.length>15){
+    const i=/研究方向/.test(q)?text.indexOf('研究方向'):-1;
+    if(i>=0)text=text.slice(0,i)+text.slice(i).split(/办公地点|联系方式|联系电话|电子邮箱|个人简历/)[0].trim();
+    const start=i>0?i:0;
+    answer='原文摘录 · '+results[0].title+'\n'+text.slice(start,start+215)+(text.length>start+215?'…':'')
+  }
+  return {answer,web:[...results,{url:home,title:name+'官网'}],checked:root.time}
+ }catch{return failed}finally{clearTimeout(timer)}
 }
