@@ -272,7 +272,7 @@ dialog:not([open]){display:none}
 .findGrid,#searchSchool{display:grid;grid-template-columns:minmax(0,1fr) 94px;gap:6px;margin:9px 0}
 #finder select,#finder input{min-width:0;width:100%;padding:7px 5px;background:white;border:1px solid #dacdbb;border-radius:6px;font-size:16px}
 #finder small{color:#685e54}.schoolLinks{display:grid;gap:7px}.schoolLinks a{display:block;white-space:normal;line-height:1.55;padding:5px 0}
-</style>
+.nextIdeas{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.nextIdeas button{font-size:13px;padding:6px 10px;white-space:normal}.schoolLinks a{overflow-wrap:anywhere}</style>
 </head>
 <body>
 <header><div class="brand"><svg viewBox="0 0 38 42" fill="none" aria-hidden="true"><rect y="1" width="38" height="40" rx="7" fill="currentColor"/><g stroke="#f9e5bd" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round"><path d="M6 22Q13 22 19 27Q25 22 32 22V32Q24 32 19 36Q14 32 6 32ZM19 27V36M9 19Q12 19 15 21M29 19Q25 19 23 21"/><path class="wick" fill="#f9e5bd" stroke="none" d="M20 5C22 11 27 14 22 19Q19 22 16 19C11 15 19 11 20 5"/></g></svg>陕西师范大学<i></i><small>校史智能体</small></div><nav class="nav" aria-label="页内导航"><a href="#timeline">校史年表</a><a href="#experience">互动探索</a><button id="journal"><svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M3 6Q9 4 16 9Q23 4 29 6V25Q23 23 16 27Q9 23 3 25ZM16 9V27M7 11L12 13M7 16L12 18M25 11L20 13M25 16L20 18"/></svg>我的红烛足迹</button></nav></header>
@@ -305,14 +305,14 @@ dialog:not([open]){display:none}
 <select id="track" aria-label="兴趣路线"><option>学校沿革</option><option>生命科学</option><option>人文地理</option><option>师范教育</option></select>
 <button class="action" id="start">开启三站导览 →</button></div>
 <button id="resume" class="soft" hidden></button>
-<small><label><input id="offline" type="checkbox"> 仅本地</label>　在线问答和 AI 寄语会向第三方 AI 服务发送问题、偏好、足迹与成绩。问答附最近四轮对话。请勿输入个人隐私。</small></div><details id="finder"><summary>查官网　<span>学校 · 新闻网 · 各学院与学部</span></summary>
+<small><label><input id="offline" type="checkbox"> 仅本地</label>　在线问答和 AI 寄语会向第三方 AI 服务发送问题、偏好、足迹与成绩。校史问答附最近四轮对话，官网摘要会发送相关原文和追问背景。请勿输入个人隐私。</small></div><details id="finder"><summary>查官网　<span>学院简介 · 师资 · 通知 · 自动摘要</span></summary>
 <div class="findGrid"><select id="school" aria-label="选择官网"></select><select id="subject" aria-label="选择栏目"></select></div>
 <form id="searchSchool"><input id="term" placeholder="选填关键词，如赵洪峰、奖学金" maxlength="80" aria-label="官网关键词"><button class="action" type="submit">查询</button></form>
 <small>查阅官网首页及部分公开栏目，结果可能不全。<a id="visit" href="https://www.snnu.edu.cn/" target="_blank" rel="noopener noreferrer">直接访问官网 ↗</a></small></details>
 <div id="log" role="log" aria-label="对话记录" tabindex="0">
         <div class="message welcome"><div class="avatar"><svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M16 2Q26 13 25 20A9 9 0 1 1 7 20Q7 16 10 12L12 16Q17 10 16 2ZM16 29Q9 25 17 17Q23 26 16 29Z"/></svg></div><div><h3 class="greet">你好，想从哪一页校史读起？</h3><p>选一条导览路线，或从下面的问题出发。</p><div class="chipset"><button type="button" data-ask>带我逛三站生科院，再考考我</button><button type="button" data-ask>校徽上有哪些字？</button><button type="button" data-ask>谁写了《河山集》？</button></div></div></div></div>
 <form id="chat" class="compose">
-        <input id="question" aria-label="校史提问" placeholder="问校史，或直接输入教师姓名…" maxlength="400" required>
+        <input id="question" aria-label="校史提问" placeholder="问校史、输入学院名或教师姓名…" maxlength="400" required>
         <button class="action artbtn" type="submit">发送<svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M4 14L29 3L19 29L14 18ZM14 18L29 3"/></svg></button>
       </form>
       <noscript>请启用 JavaScript 使用校史问答、闯关和明信片。</noscript>
@@ -477,9 +477,10 @@ function local(q){
  if(/简史|沿革|学校简介|发展历程/.test(q))return {answer:archive.slice(0,6).map(d=>d.id+' · '+d.title).join('\n'),refs:['1944','1954','1960','1978','2005','2017']};
  return hits.length?{answer:get(hits[0]).fact,refs:[hits[0]]}:{answer:'本地典藏暂时查不到这项细节。试试“生科院从何而来”或“带我走一条人文路线”。'}
 }
-const sites=[["陕西师范大学", "www", []], ["学校新闻网", "news", ["陕师大新闻网", "学校新闻"]], ["马克思主义学部", "fmarxism", ["马学部"]], ["教育学部", "edu", ["教育学院"]], ["马克思主义学院", "marxism", ["马院"]], ["哲学学院", "zxxy", ["哲学院"]], ["国家安全学院（政法与公共管理学院）", "sns", ["国安院", "政法与公共管理学院", "政法学院"]], ["文学院", "lit", ["文学系"]], ["历史学部", "his", ["历史学院", "历史文化学院"]], ["心理学院", "psych", ["心理学部", "心理系"]], ["外国语学院", "www.wyxy", ["外院", "外语学院"]], ["数学与统计学院", "maths", ["数统院", "数学学院", "数统学院"]], ["物理学与信息技术学院", "wuli", ["物信院", "物理学院"]], ["化学化工学院", "chem", ["化院", "化学学院", "化工学院"]], ["材料科学与工程学院", "mse", ["材料学院", "材料院"]], ["生命科学学院", "lifesci", ["生科院", "生命科学院", "生科大楼", "生科学院", "生物学院", "生科系"]], ["地理科学与旅游学院", "geog", ["地旅院", "地理学院", "地旅学院"]], ["人工智能与计算机学院", "ccs", ["计科院", "计算机学院", "人工智能学院", "计院"]], ["新闻与传播学院", "cxinw", ["新传院", "新传学院", "新闻学院"]], ["体育学院", "tyxy", ["体院"]], ["音乐学院", "music", ["音院"]], ["美术学院", "meishuxy", ["美院"]], ["国际商学院", "ibs", ["国商院", "商学院"]], ["国际中文教育学院", "iscs", ["国际汉学院"]], ["食品工程与营养科学学院", "spgcx", ["食品学院", "食品院"]], ["民族教育学院", "mjy", []], ["教师发展学院", "jsfz", []], ["区域国别研究院", "qygb", []], ["塞格德国际学院", "sgdgj", []], ["教师干部培训学院", "xbsp", []], ["远程教育学院", "www.cde", []], ["基础实验教学中心", "jcsy", []], ["哲学书院", "zxsy", []]];
+const sites=[["陕西师范大学", "www", []], ["学校新闻网", "news", ["陕师大新闻网", "学校新闻"]], ["马克思主义学部", "fmarxism", ["马学部"]], ["教育学部", "edu", ["教育学院", "教院", "教育学学院"]], ["马克思主义学院", "marxism", ["马院"]], ["哲学学院", "zxxy", ["哲学院"]], ["国家安全学院（政法与公共管理学院）", "sns", ["国安院", "政法与公共管理学院", "政法学院"]], ["文学院", "lit", ["文学系"]], ["历史学部", "his", ["历史学院", "历史文化学院", "史院"]], ["心理学院", "psych", ["心理学部", "心理系"]], ["外国语学院", "www.wyxy", ["外院", "外语学院"]], ["数学与统计学院", "maths", ["数统院", "数学学院", "数统学院", "数学系", "数学统计学院"]], ["物理学与信息技术学院", "wuli", ["物信院", "物理学院", "物院", "物理与信息技术学院"]], ["化学化工学院", "chem", ["化院", "化学学院", "化工学院"]], ["材料科学与工程学院", "mse", ["材料学院", "材料院"]], ["生命科学学院", "lifesci", ["生科院", "生命科学院", "生科大楼", "生科学院", "生物学院", "生科系", "生科大院", "生物科学学院", "生命科学系"]], ["地理科学与旅游学院", "geog", ["地旅院", "地理学院", "地旅学院", "地理科学学院", "地科院", "地理系", "地理与旅游学院", "旅游与环境学院", "地理旅游学院", "旅游环境学院", "地科旅院"]], ["人工智能与计算机学院", "ccs", ["计科院", "计算机学院", "人工智能学院", "计院", "计算机科学学院", "计算机科学与技术学院"]], ["新闻与传播学院", "cxinw", ["新传院", "新传学院", "新闻学院", "新闻传播学院"]], ["体育学院", "tyxy", ["体院"]], ["音乐学院", "music", ["音院"]], ["美术学院", "meishuxy", ["美院"]], ["国际商学院", "ibs", ["国商院", "商学院", "国际商院"]], ["国际中文教育学院", "iscs", ["国际汉学院"]], ["食品工程与营养科学学院", "spgcx", ["食品学院", "食品院", "食品工程学院"]], ["民族教育学院", "mjy", []], ["教师发展学院", "jsfz", []], ["区域国别研究院", "qygb", []], ["塞格德国际学院", "sgdgj", []], ["教师干部培训学院", "xbsp", []], ["远程教育学院", "www.cde", []], ["基础实验教学中心", "jcsy", []], ["哲学书院", "zxsy", []]];
 const baseOf=h=>'https://'+h+'.snnu.edu.cn/';
 const topics={
+ '专业':/本科专业|专业设置|专业介绍/,
  '综合':/新闻动态|学院新闻|综合新闻|学院要闻|学术动态|学院动态|学校要闻/,
  '通知':/通知|公告|公示|通告|安排|tzgg/i,
  '师资':/教学科研人员|师资|教师名录|教师队伍|导师|教授|教师风采|专任教师|教师介绍|教师简介|专家学者|师资力量/,
@@ -490,6 +491,7 @@ const topics={
 function pickTopic(q){
  if(/讲座|学术报告|科研成果|实验室/.test(q))return '科研';
  if(/招生|复试|录取|调剂|推免|招收|考研/.test(q))return '招生';
+ if(/本科专业|专业设置|专业介绍|哪些专业|什么专业|开设专业|专业有|专业方向|专业特色/.test(q))return '专业';
  if(/通知|公告|公示|通告/.test(q))return '通知';
  if(/师资|教授|老师|教师|导师|研究方向|师生/.test(q))return '师资';
  if(/简介|介绍|概况|沿革|成立|始建|建院|历史/.test(q))return '简介';
@@ -510,7 +512,7 @@ function initFinder(){
   if(busy)return;
   const site=sites.find(x=>x[1]===unit.value);
   const term=$('term').value.trim(),kind=subject.value==='综合'?pickTopic(term):subject.value;
-  if(site)send(site[0]+' · '+kind+' '+term,{site:site[1],topic:kind})
+  if(site){const t=teacherRoute(term);send(site[0]+' · '+kind+' '+term,t&&(site[1]==='www'||t.site===site[1])?t:{site:site[1],topic:!term&&kind==='综合'&&site[1]!=='news'?'简介':kind})}
  }
 }
 initFinder();
@@ -521,10 +523,10 @@ function routeOfficial(q){
  const site=hit||( /新闻网/.test(q)?sites[1]:sites[0]);
  return {site:site[1],topic:pickTopic(q)}
 }
-function sourceList(node,data,unit){
+function sourceList(node,data,unit,compare){
  const box=el('div','','refs schoolLinks');
  for(const item of data.web||[]){
-  if(!item.url.startsWith(baseOf(unit)))continue;
+  if(!item.url.startsWith(baseOf(unit))&&!(compare&&item.url.startsWith(baseOf(compare))))continue;
   const a=el('a',item.title+' ↗');a.href=item.url;a.target='_blank';a.rel='noopener noreferrer';box.append(a)
  }
  if(data.checked)node.append(el('small','官网检索 · '+new Date(data.checked).toLocaleString('zh-CN')+' 读取 · 以原文为准','trace'));
@@ -538,7 +540,7 @@ async function api(question,mode='chat',lookup={}){
  const c=new AbortController(),timer=setTimeout(()=>c.abort(),29000);
  try{
  const {track,role,seen,score,year}=state;
- const r=await fetch(chatEndpoint,{redirect:'error',method:'POST',headers:{'Content-Type':'application/json'},signal:c.signal,body:JSON.stringify({site:lookup.site,topic:lookup.topic,mode,question,year,profile:{track,role,seen,score},turns:mode==='chat'?turns:[]})});
+ const r=await fetch(chatEndpoint,{redirect:'error',method:'POST',headers:{'Content-Type':'application/json'},signal:c.signal,body:JSON.stringify({person:lookup.person,previous:lookup.previous,compare:lookup.compare,site:lookup.site,topic:lookup.topic,mode,question,year,profile:{track,role,seen,score},turns:mode==='chat'?turns:[]})});
  const data=await r.json();if(!r.ok||!data.answer)throw Error(data.code||'EMPTY');return mode==='official'?data:cleanReply(data)
  }finally{clearTimeout(timer)}
 }
@@ -575,59 +577,65 @@ function teacherRoute(q){
 function needsWeb(q){
  return !/闯关|导览|三站|明信片|寄语|足迹|考考|出题|测验|参观|校史故事|路线|纪念册|带我|答题|^你好|^谢谢|^您好|^再见|^你是谁/.test(q)
 }
+let focusSite=null;
 function autoRoute(q){
- if(!needsWeb(q))return null;
- const teacher=teacherRoute(q);
- if(teacher)return teacher;
- const normal=routeOfficial(q);
- if(normal)return normal;
- if(!rank(q).length&&!/这年|这一年|选中|讲个故事|建校|校训|沿革|校史|西部红烛|刚才|继续|^(他|她|那|它)/.test(q)){
-  const hit=identify(q);
-  if(hit||/谁|老师|大学|学院|校园|学校|陕师|校友|教师|论文|奖项|实验室|专业|校长|新闻|比赛|教授/.test(q)||/^[\u4e00-\u9fa5]{2,4}$/.test(q))
-   return {site:hit?hit[1]:'www',topic:pickTopic(q),auto:true}
+ if(!needsWeb(q)||localOnly||$('offline').checked||navigator.onLine===false)return null;
+ const t=q.replace(/\s/g,''),hit=identify(t),teacher=teacherRoute(t);
+ if(teacher&&teacher!==lastTeacher)return teacher;
+ let topic=pickTopic(t);
+ const units=sites.slice(2).filter(([n,h,a])=>[n,...a].some(s=>t.includes(s)));
+ if(units.length>1&&/对比|比较|区别|异同|不同|分别|差别/.test(t))return {site:units[0][1],compare:units[1][1],topic:'简介'};
+ if(hit&&hit[1]!=='news'){
+  if(topic==='综合'&&!/新闻|动态|活动|比赛|获奖|最近|最新|讲座|会议/.test(t))topic='简介';
+  return {site:hit[1],topic}
  }
+ if(!hit&&focusSite&&!/陕师大|陕西师范大学|学校|校训|校徽|红烛|史念海|霍松林|校史|学院官网地址/.test(t)&&
+ /^(那|它|他|她|该院|这个学院|这位|这里|还有|再|接着|继续|说说|详细|展开|简短|精简|总结|概括|一句话|用|能否|能不能|具体|多少|几时|哪年|何时|什么时候|有哪|有什|怎么样|主要|现任|本科|硕士|博士|专业|研究|师资|院长|成立|前身|历史|招生|最新|最近|讲座|通知|科研|新闻|分别|区别|哪个|为什么|重点|在哪|方向|职称|代表作|论文|课程|学科)/.test(t)){
+  const same=/精简|总结|概括|展开|详细|一句话|再说|继续|重新|通俗|简短|换个/.test(t);
+  return {...focusSite,topic:focusSite.person?'师资':same?focusSite.topic:topic==='综合'&&!/新闻|动态/.test(t)?'简介':topic,previous:focusSite.anchor}
+ }
+ if(/^(请|帮我|介绍一下|介绍|了解|总结一下|聊聊|说说)*(陕西师范大学|陕师大)(简介|概况|介绍|官网|怎么样)?[？?。]*$/.test(t))return {site:'www',topic:'简介'};
+ const normal=routeOfficial(t);
+ if(normal)return normal;
+ if(!rank(q).length&&!/这年|这一年|选中|讲个故事|建校|校训|沿革|校史|西部红烛|刚才|继续|^(他|她|那|它)/.test(q)&&
+ (hit||/谁|老师|大学|学院|校园|学校|陕师|校友|教师|论文|奖项|实验室|专业|校长|新闻|比赛|教授/.test(q)||/^[\u4e00-\u9fa5]{2,4}$/.test(q)))return {site:hit?hit[1]:'www',topic,auto:true}
  return null
 }
-function cleanName(s){return s.replace(/\s/g,'')}
 async function consult(q,lookup,node){
+ const label=h=>sites.find(x=>x[1]===h)[0];
  if(lookup.choices){
-  node.textContent='多个官网都列出了「'+lookup.person+'」，请选择要查的页面。';
-  for(const [h,path] of lookup.choices){
-   const label=sites.find(x=>x[1]===h)[0];
-   node.append(btn(label+' · '+lookup.person,()=>send(label+' · '+q,{site:h,topic:'师资',path,person:lookup.person})))
-  }
+  focusSite=lastTeacher=null;
+  node.textContent='找到多位同名教师，请选择「'+lookup.person+'」所在的单位。';
+  for(const [h,path] of lookup.choices)node.append(btn(label(h),()=>send(q,{site:h,topic:'师资',path,person:lookup.person})));
   scrollLog();return
  }
- const unit=sites.find(x=>x[1]===lookup.site);
- node.textContent='正在查阅'+unit[0]+'官网…';scrollLog();
- const person=lookup.person;
- const query=person?person+(/职称|职务|简介|经历|哪所|哪个学院|是谁|个人主页/.test(q)?'老师':'老师研究方向'):q;
- const direct=person?{url:baseOf(unit[1])+lookup.path,title:person+' · '+unit[0]}:{url:baseOf(unit[1]),title:unit[0]+'官网'};
+ const {site,person,compare}=lookup;
+ const who=label(site)+(compare?'与'+label(compare):person?' · '+person:'');
+ node.textContent='正在查阅'+who+'的官网资料，整理要点…';scrollLog();
  let data;
  try{
-  data=await api(query,'official',lookup);
-  if(!Array.isArray(data.web))throw Error('OLD');
-  if(person){
-   const exact=data.web.find(x=>x.url===direct.url&&cleanName(x.title)===person);
-   const excerpt=exact&&data.web[0]===exact&&data.answer.startsWith('原文摘录');
-   let text=excerpt?data.answer.split('\n').slice(1).join(' ').split(/办公地点|电子邮箱|联系电话|联系方式|办公电话|E-mail/i)[0].trim():'';
-   if(text.includes('研究方向')&&!/职称|职务|简介|经历|是谁/.test(q))text=text.slice(text.indexOf('研究方向'));
-   data.answer=unit[0]+' · '+person+'\n'+(text||'本次未读到个人简介，请打开下方师资名录收录的主页核对。');
-   data.web=[direct,...data.web.filter(x=>x.url!==direct.url&&!x.url.includes('/info/')).slice(0,2)];
-   if(!exact)delete data.checked
-  }else if(lookup.auto&&!data.unavailable){
-    const terms=q.replace(/陕西师范大学|陕师大|老师|请问|介绍一下|是谁|什么|帮我|官网|学校|[，。？?\s]/g,'');
-    const found=data.web.filter(x=>x.url!==direct.url&&Array.from(terms).some((_,i)=>i+1<terms.length&&x.title.includes(terms.slice(i,i+2))));
-    if(!found.length){data.answer='本地资料和本次官网检索都没有找到明确答案。可以补充学院全称或关键词再查。';data.web=[direct]}
-    else if(found[0]!==data.web[0]||!data.answer.startsWith('原文摘录')){data.answer='官网里有这些相关条目，请打开原文核对。';data.web=[...found,direct]}
-  }
+  data=await api(q,'official',lookup);
+  if(!Array.isArray(data.web))throw Error();
+  lamp(!data.unavailable&&data.kind!=='snapshot');
  }catch(e){
-  data={answer:(e.message==='LOCAL'?'当前为本地模式，未联网。':'官网检索暂不可用。')+(person?'以下为已收录的教师主页。':'可直接打开官网查阅。'),web:[direct]}
+  lamp(false);data={answer:e.message==='LOCAL'?'仅本地模式下未访问官网。':'暂时无法读取官网，请稍后再试。',web:[{url:baseOf(site)+(lookup.path||''),title:who}],unavailable:true}
  }
  lastTeacher=person?lookup:null;
- node.textContent=data.answer;sourceList(node,data,unit[1]);scrollLog();node.scrollIntoView({block:'nearest'})
+ focusSite={site,person,compare,path:lookup.path,topic:lookup.topic,anchor:lookup.previous&&/精简|总结|概括|展开|详细|一句话|继续|通俗|简短/.test(q)?lookup.previous:q.slice(0,160)};
+ node.textContent=data.answer;
+ node.append(el('small',who+' · '+({summary:'官网正文智能摘要',excerpt:'官网原文节选',snapshot:'已核对的资料摘编',links:'官网线索'}[data.kind]||'官网查询'),'trace'));
+ sourceList(node,data,site,compare);
+ if(!data.unavailable){
+  const box=el('div','','nextIdeas');
+  const prompts=/通知|综合|科研|招生/.test(lookup.topic)?['最近有哪些通知？','有哪些学术讲座？']:person?['研究方向是什么？','有哪些代表作？']:compare?['本科专业有什么不同？','分别起源于哪年？']:['哪年成立的？','有哪些本科专业？','师资情况如何？'];
+  for(const s of [...prompts,'用一句话概括'].filter(x=>x!==q).slice(0,4)){
+   const context={...focusSite,previous:focusSite.anchor,topic:person?'师资':s.includes('概括')?lookup.topic:s.includes('师资情况')?'简介':pickTopic(s)};
+   box.append(btn(s,()=>send(s,context)))
+  }
+  node.append(box)
+ }
+ scrollLog();node.scrollIntoView({block:'nearest'})
 }
-
 async function send(q,lookup=autoRoute(q)){
  if(busy||!q)return;busy=true;$('chat').querySelector('button').disabled=true;
  if(lookup){
@@ -635,7 +643,7 @@ async function send(q,lookup=autoRoute(q)){
   finally{busy=false;$('chat').querySelector('button').disabled=false}
   return
  }
- lastTeacher=null;
+ focusSite=lastTeacher=null;
  const hint=Object.keys(tracks).find(t=>q.includes(t))||infer(q);if(hint&&(hint!=='学校沿革'||q.includes('学校沿革')))$('track').value=state.track=hint;
  const role=(q.match(/(?:我是|我是一名|作为).*?(新生|校友|教师|在校生)/)||[])[1];if(role)$('role').value=state.role=role;
  save();message(q,'user');const n=message('正在翻阅校史…');$('engine').textContent='查阅中…';reveal();
@@ -643,7 +651,7 @@ async function send(q,lookup=autoRoute(q)){
  try{data=await api(q);lamp(true)}catch(e){err=e.message;data=local(q);lamp(false)}
  try{
  const {answer,refs=[],actions=[],trace=[]}=data;n.textContent=answer;
- if(!actions.length&&needsWeb(q)&&!localOnly&&!$('offline').checked&&navigator.onLine!==false&&/缺少资料|没有找到|未找到|未收录|没有收录|未能查到|未检索|没有检索|资料不足|暂无|暂时查不到|无法确认|无法确定|没有提及|未提及|未记载|没有记载|没有关于|缺乏|查不到/.test(answer)){
+ if(!actions.length&&needsWeb(q)&&!localOnly&&!$('offline').checked&&navigator.onLine!==false&&/未直接|没有直接|没能找到|缺少资料|没有找到|未找到|未收录|没有收录|未能查到|未检索|没有检索|资料不足|暂无|暂时查不到|无法确认|无法确定|没有提及|未提及|未记载|没有记载|没有关于|缺乏|查不到/.test(answer)){
   const unit=identify(q)||sites[0];
   await consult(q,{site:unit[1],topic:pickTopic(q),auto:true},n);return
  }
@@ -705,7 +713,7 @@ if(localOnly){
  $('offline').parentNode.parentNode.lastChild.textContent='本地典藏 · 可体验导览、校史问答、闯关与明信片。';
  lamp(false);
 }
-$('offline').onchange=()=>{turns.length=0;lamp(false)};
+$('offline').onchange=()=>{focusSite=lastTeacher=null;turns.length=0;lamp(false)};
 for(const k of ['track','role']){$(k).value=state[k];$(k).onchange=()=>{state[k]=$(k).value;save()}}
 save();
 const landmarks = [
