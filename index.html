@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
+<!-- 只把下方空引号填为自己部署成功的 Netlify 网址，例如 https://你的站名.netlify.app 。不要填写密钥。 -->
+<meta name="backup-api" content="">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#F8F5EE">
@@ -315,6 +317,11 @@ if(typeof Element!=='undefined'&&!Element.prototype.replaceChildren){
  Element.prototype.replaceChildren=function(){this.textContent='';this.append.apply(this,arguments)};
 }
 
+const githubHost=location.hostname==='otak12345u.github.io';
+const backupURL=document.querySelector('meta[name="backup-api"]').content.trim().replace(/\/+$/,'');
+const hasBackup=/^https:\/\/[a-z0-9-]+\.netlify\.app$/i.test(backupURL);
+const localOnly=location.protocol==='file:'||(location.hostname.endsWith('.github.io')&&(!githubHost||!hasBackup));
+const chatEndpoint=githubHost?backupURL+'/.netlify/functions/chat':location.hostname.endsWith('.netlify.app')?'/.netlify/functions/chat':'./api/chat';
 const motto="厚德、积学、励志、敦行";
 const sources=[
 ["学校简介","www.snnu.edu.cn/xxgk/xxjj.htm"],
@@ -464,11 +471,11 @@ function local(q){
 const names={lookup:'查阅史料',guide:'规划导览',quiz:'选题闯关',postcard:'定制明信片',album:'足迹报告'};
 function signature(){return [state.track,state.seen.join(),state.score,(state.cards[0]||{}).name].join('|')}
 async function api(question,mode='chat'){
- if(location.protocol==='file:'||location.hostname.endsWith('.github.io')||navigator.onLine===false||$('offline').checked)throw Error('LOCAL');
+ if(localOnly||navigator.onLine===false||$('offline').checked)throw Error('LOCAL');
  const c=new AbortController(),timer=setTimeout(()=>c.abort(),29000);
  try{
  const {track,role,seen,score,year}=state;
- const r=await fetch('./api/chat',{method:'POST',headers:{'Content-Type':'application/json'},signal:c.signal,body:JSON.stringify({mode,question,year,profile:{track,role,seen,score},turns:mode==='chat'?turns:[]})});
+ const r=await fetch(chatEndpoint,{redirect:'error',method:'POST',headers:{'Content-Type':'application/json'},signal:c.signal,body:JSON.stringify({mode,question,year,profile:{track,role,seen,score},turns:mode==='chat'?turns:[]})});
  const data=await r.json();if(!r.ok||!data.answer)throw Error(data.code||'EMPTY');return cleanReply(data)
  }finally{clearTimeout(timer)}
 }
@@ -547,7 +554,7 @@ $('foot').onclick=$('journal').onclick=album;
 $('story').onclick=story;$('quiz').onclick=()=>quiz();$('postcard').onclick=()=>openPostcard();
 $('start').onclick=()=>send('我是'+state.role+'，按“'+state.track+'”主题为我规划三站导览，结束后安排微闯关。');
 $('resume').onclick=()=>guide(state.route,state.next||[],state.index);
-if(location.protocol==='file:'||location.hostname.endsWith('.github.io')){
+if(localOnly){
  $('offline').checked=true;$('offline').disabled=true;
  $('offline').parentNode.parentNode.lastChild.textContent='本地典藏 · 可体验导览、校史问答、闯关与明信片。';
  lamp(false);
